@@ -131,7 +131,7 @@
         ]},
         {age:18,title:'Выбрать службу',prompt:'Для этой наземной кампании доступны две рабочие ветки. Техническая служба пока проверяется как игровой вариант.',options:[
           {id:'infantry',label:'Пойти в пехоту',description:'Передний край, стрелковая часть, непосредственное участие в кампании.',effect:'combat-role',role:'пехотинец',outcome:'Ты выбрал пехотную службу.'},
-          {id:'technical',label:'Попроситься в связь и технику',description:'Работа при подразделении; вариант поддержки пока не утверждён.',effect:'technical-role',role:'связист',outcome:'Ты выбрал связь и техническую службу; этот вариант пока проверочный.'}
+          {id:'technical',label:'Попроситься в инженерную службу',description:'Работа в сапёрной роте; вариант поддержки пока не утверждён.',effect:'technical-role',role:'сапёр',outcome:'Ты выбрал инженерную службу; этот вариант пока проверочный.'}
         ]},
         {age:18,title:'Первое назначение',prompt:'До первого боя остаётся принять небоевое решение о месте службы.',options:[
           {id:'plateau',label:'Принять назначение на Центральное плато',description:'Передовой участок и 1-я конная стрелковая дивизия.',effect:'frontline',sector:'plateau',outcome:'Ты принял назначение на Центральное плато.'},
@@ -225,7 +225,7 @@
           j.done=true;j.age=18;j.assignment=target?target.name:'Назначение не определено';
           p.age=18;p.status='active';p.rank='рядовой';p.role=j.role||'пехотинец';p.joinedDay=state.day;
           p.divisionId=target?target.id:null;
-          p.regiment=target?(p.role==='связист'?target.regiments[1]:target.regiments[0]):'Назначение ожидается';
+          p.regiment=target?(p.role==='сапёр'?target.regiments[2]:target.regiments[0]):'Назначение ожидается';
           j.events.push({age:18,title:'Получен приказ',text:'Ты зачислен в '+j.assignment+' и получил назначение до первого боя.'});
           p.history.unshift({day:state.day,text:'Назначен в '+j.assignment+' перед первым боем.',type:'command'});
           addEvent(state,p.name+' получил назначение в '+j.assignment+' до первого боя.','command');
@@ -239,7 +239,7 @@
         const j=state.playerJourney,p=state.people.find(x=>x.id===j.personId);
         if(!p)return '<div class="empty">Герой не найден.</div>';
         const milestones=['Рождение','Детство','Выбор пути','Мобилизация','Служба','Первый приказ'];
-        const current=j.done?5:(!j.started?0:Math.min(4,j.stage+1));
+        const current=j.done?milestones.length:(!j.started?0:Math.min(5,j.stage+2));
         const track=milestones.map((name,i)=>'<div class="life-node '+(i<current?'done':i===current?'current':'')+'"><span>'+(i+1)+'</span>'+name+'</div>').join('');
         const effects=[['Учёба','education'],['Семейные связи','family'],['Связи с домом','roots'],['Самостоятельность','mobility'],['Инициатива','initiative'],['Обязательная служба','obligation'],['Пехотная служба','combat-role'],['Техническая служба · проба','technical-role'],['Передний край','frontline'],['Перевод','transfer']].filter(x=>j.effects[x[1]]).map(x=>'<span class="tag">'+x[0]+'</span>').join('');
         let decision='';
