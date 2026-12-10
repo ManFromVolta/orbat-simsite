@@ -19,79 +19,87 @@
     @media(max-width:1000px){.shell{grid-template-columns:200px minmax(0,1fr)}main{padding:0 22px 40px}.split,.people-grid,.division-detail{grid-template-columns:1fr}.person-detail{position:static}.hero-progress{min-width:150px}}
     @media(max-width:720px){.shell{display:block}.sidebar{position:sticky;top:0;z-index:5;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);display:block}.brand{padding:2px 3px 9px;border-bottom:0}.brand-mark{width:29px;height:29px}.nav-label,.side-card,.autosave{display:none}.nav{display:flex;overflow:auto;gap:4px}.nav button{font-size:10px;white-space:nowrap;padding:7px 8px}.nav-icon{display:none}main{padding:0 13px 30px}.topbar{padding:17px 0 14px;align-items:flex-start;flex-direction:column}.top-actions{justify-content:flex-start}.stats{grid-template-columns:repeat(2,1fr)}.division-grid{grid-template-columns:1fr}.campaign-hero{align-items:flex-start;flex-direction:column}.hero-progress{width:100%;max-width:none}.battle-footer{align-items:flex-start;flex-direction:column}.sector-forces{gap:5px}.sector-control{grid-template-columns:1fr}.control-label{text-align:left}.search{min-width:0;width:100%}.page-toolbar{width:100%}}
 
-    .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:9px;background:#0c110c}
-    .mode-tab{border:1px solid transparent;background:transparent;border-radius:6px;color:#879283;padding:8px 7px;font-size:10px;letter-spacing:.05em}
+
+    [hidden]{display:none!important}
+    .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:8px;background:#0c110c}
+    .mode-tab{border:1px solid transparent;background:transparent;border-radius:5px;color:#adb4a6;padding:9px 7px;font-weight:600}
     .mode-tab:hover{background:#ffffff08;color:var(--text)}
-    .mode-tab.active{background:#2b332a;border-color:#3b4738;color:#f0e6bf}
-    .life-hero{border:1px solid #494a38;border-radius:12px;padding:19px;background:linear-gradient(120deg,#282b21,#1d251d 62%,#26291f);margin-bottom:14px}
-    .life-profile{display:flex;align-items:center;gap:13px}
-    .life-face{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border:1px solid #77734e;border-radius:12px;background:linear-gradient(145deg,#55513a,#25291f);color:#e3d294;font:20px Georgia,serif}
-    .life-profile h2{font:500 21px Georgia,serif;margin:0}
-    .life-profile p{margin:4px 0 0;color:#a6ae9d;font-size:11px}
-    .life-hero-copy{max-width:780px;color:#a8b09e;font-size:11px;margin:13px 0 0}
-    .life-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:19px}
-    .life-node{border-top:2px solid #354034;padding:7px 3px 0;color:#768071;font-size:9px;line-height:1.25}
-    .life-node span{display:inline-grid;place-items:center;width:17px;height:17px;border:1px solid #455044;border-radius:50%;margin:0 5px 4px 0;font-size:8px}
-    .life-node.done{border-color:#83956d;color:#aeb99f}
-    .life-node.done span{background:#65774e;border-color:#849465;color:#f1edda}
-    .life-node.current{border-color:var(--gold);color:#e4d393}
-    .life-node.current span{border-color:var(--gold);color:#f0d88c}
-    .life-columns{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr);gap:14px;align-items:start}
-    .life-story,.life-decision{min-width:0}
-    .life-events{display:grid}
-    .life-entry{display:grid;grid-template-columns:52px 12px minmax(0,1fr);gap:10px;padding:13px 0;border-bottom:1px solid #293129}
-    .life-entry:last-child{border-bottom:0;padding-bottom:0}
-    .life-age{font-size:9px;color:#b7a56b;padding-top:2px;white-space:nowrap}
-    .life-marker{width:7px;height:7px;margin-top:4px;border-radius:50%;background:#a58f53;box-shadow:0 0 0 3px #a58f5318}
-    .life-entry strong{display:block;font-size:11px;color:#e0e2d8}
-    .life-entry p{margin:4px 0 0;color:#a2aa9a;font-size:10px}
-    .life-decision h3{font:500 17px Georgia,serif;margin:4px 0 7px}
-    .life-decision>p{color:#a8b09e;font-size:11px;margin:0 0 13px}
-    .life-options{display:grid;gap:8px;margin-top:13px}
-    .life-option{display:block;width:100%;text-align:left;border:1px solid #354034;border-radius:8px;padding:11px 12px;background:#141a14;color:#dce0d2;transition:.15s}
-    .life-option:hover{border-color:#92824c;background:#24291f;transform:translateY(-1px)}
-    .life-option strong{display:block;font-size:11px;font-weight:600}
-    .life-option small{display:block;margin-top:4px;color:#9da696;font-size:10px;line-height:1.4}
-    .life-effects{display:flex;gap:6px;flex-wrap:wrap;margin-top:13px}
-    .life-effects .tag{color:#d5c68d;border-color:#5b5339}
-    .life-end{border:1px solid #5c593c;background:#22261e;border-radius:8px;padding:12px;color:#c7cbbd;font-size:11px}
-    .life-end strong{display:block;color:#eadba6;font:500 16px Georgia,serif;margin-bottom:6px}
-    .life-scope{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:#828d7f;font-size:9px}
+    .mode-tab.active{background:#2b332a;border-color:#4c5545;color:#f0e6bf}
+    .sidebar .autosave{margin-top:auto}
+    .player-actions .button{font-size:12px}
+    .service-page{--service-accent:#a2a983;max-width:1120px;margin:auto}
+    .service-page.steppe{--service-accent:#c48a60}
+    .service-page.republic{--service-accent:#a0bc96}
+    .service-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);gap:18px;align-items:start}
+    .service-moment{padding:clamp(20px,3.6vw,44px);position:relative;min-height:265px;border-radius:10px;border:1px solid #4a503d;border-top:3px solid var(--service-accent);background:radial-gradient(ellipse at 100% 0%,#74805a24,transparent 62%),linear-gradient(145deg,#272e23,#192019)}
+    .service-place{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--service-accent);font:600 12px/1.4 "Segoe UI",sans-serif}
+    .service-moment h2{font:500 clamp(26px,4vw,42px)/1.08 Georgia,serif;letter-spacing:-.02em;color:#f0ecdc;margin:18px 0 12px}
+    .service-moment h2:focus{outline:none}
+    .service-story{font-size:15px;line-height:1.55;max-width:60ch;color:#c8cfbe;margin:0}
+    .service-result{border-left:2px solid var(--service-accent);padding:8px 0 8px 13px;margin:18px 0 0}
+    .service-result dt{font-size:11px;font-weight:600;color:#d8c88f}
+    .service-result dd{font-size:13px;color:#c4cabc;margin:4px 0 0}
+    .service-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}
+    .service-controls .button{min-height:42px;font-size:13px;padding:9px 15px}
+    .service-person{padding:18px 19px}
+    .service-identity{display:flex;align-items:center;gap:12px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+    .service-identity .portrait{flex:0 0 auto;color:var(--service-accent)}
+    .service-identity h3{font:500 18px/1.2 Georgia,serif;margin:0 0 6px}
+    .service-identity p{font-size:12px;color:#aeb7a7;margin:0}
+    .service-facts{display:grid;gap:11px;margin:15px 0}
+    .service-facts div{min-width:0}
+    .service-facts dt{color:#a1ab9c;font-size:11px}
+    .service-facts dd{color:#e0e3d8;font-size:13px;overflow-wrap:anywhere;margin:2px 0 0}
+    .service-detail{margin:13px 0 0;color:#aab3a3;font-size:12px}
+    .service-log{margin-top:18px;padding:18px 20px}
+    .service-log .event-text{font-size:13px}
+    .service-log .event-row{grid-template-columns:60px 12px minmax(0,1fr)}
+    .service-log summary{cursor:pointer;color:#d8c88f;margin-top:14px;font-size:12px}
+    .country-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .country-panel h3{font:500 19px Georgia,serif;margin:0 0 5px}
+    .country-panel h4{font-size:12px;margin:18px 0 8px;color:#d4dacb}
+    .country-list{list-style:none;padding:0;margin:0}
+    .country-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+    .country-list li:last-child{border-bottom:0}
+    .country-list .inline-link{font-size:12px;text-align:left}
+    button.person-row{text-align:left}
+    .person-row .person-name,.person-row .person-meta{display:block}
+    .division-title{font:inherit;color:inherit;background:none;border:none;padding:0;text-align:left}
     .status-dot.civilian{background:#a49b76}
     .status-pill.civilian{color:#d3c99c;border-color:#68603d}
-    @media(max-width:900px){.life-columns{grid-template-columns:1fr}}
-    @media(max-width:720px){.life-hero{padding:14px}.life-track{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}.life-entry{grid-template-columns:44px 10px minmax(0,1fr);gap:7px}.mode-switch{margin-bottom:4px}}
-
+    @media(max-width:960px){.service-layout{grid-template-columns:1fr}}
+    @media(max-width:720px){.country-grid{grid-template-columns:1fr}.service-moment{min-height:auto}.service-log .event-row{grid-template-columns:49px 10px minmax(0,1fr);gap:7px}.mode-switch{margin-bottom:5px}.mode-tab{min-height:35px;padding:5px}.service-controls .button{flex:1 1 auto}}
   </style>
 </head>
 <body>
   <div class="shell">
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark">OB</div><div><strong>ORBAT</strong><small>CAMPAIGN LAB</small></div></div>
-      <div class="mode-switch" id="mode-switch" aria-label="Режим просмотра">
-        <button class="mode-tab active" data-mode="developer">Мир</button>
-        <button class="mode-tab" data-mode="player">Игрок</button>
+      <div class="mode-switch" aria-label="Режим просмотра">
+        <button type="button" class="mode-tab active" data-mode="player" aria-pressed="true">Игрок</button>
+        <button type="button" class="mode-tab" data-mode="world" aria-pressed="false">Мир</button>
       </div>
-      <div id="developer-nav"><div class="nav-label">Слой разработчика</div><nav class="nav" id="nav">
-        <button data-view="campaign" class="active"><span class="nav-icon">⌖</span>Кампания</button>
-        <button data-view="forces"><span class="nav-icon">▦</span>Соединения</button>
-        <button data-view="people"><span class="nav-icon">♙</span>Все люди</button>
-        <button data-view="history"><span class="nav-icon">≋</span>Хроника</button>
-      </nav></div>
-      <div id="player-nav" hidden><div class="nav-label">Слой игрока</div><nav class="nav" id="player-nav-links">
-        <button data-view="life" class="active"><span class="nav-icon">♙</span>Моя жизнь</button>
-      </nav></div>
-      <div class="side-card"><div class="eyebrow">Тестовый сценарий</div><strong>Центральное плато</strong><p>Степь ↔ Республика<br>Локальная кампания для проверки цикла войны.</p></div>
+      <nav class="nav" id="world-nav" aria-label="Справочник мира" hidden>
+        <button type="button" data-view="campaign">Кампания</button>
+        <button type="button" data-view="forces">Части</button>
+        <button type="button" data-view="countries">Страны и народы</button>
+        <button type="button" data-view="people">Люди</button>
+        <button type="button" data-view="history">Хроника</button>
+      </nav>
       <div class="autosave"><span class="dot"></span><span id="save-state">Сохранено в этом браузере</span></div>
     </aside>
     <main>
       <header class="topbar">
-        <div class="title-wrap"><p class="kicker" id="view-kicker">Оперативное управление · кампания</p><h1 id="view-title">Сводка фронта</h1><p class="subtitle" id="view-subtitle">Война продолжается, даже если игрок не вступает в бой.</p></div>
-        <div class="top-actions">
-          <button class="button ghost" data-action="export">Экспорт</button>
-          <select class="run-select" id="run-days" aria-label="Сколько дней прогнать"><option value="1">1 день</option><option value="7">7 дней</option><option value="30">30 дней</option></select>
-          <button class="button" data-action="advance">Прогнать дни</button>
-          <button class="button primary" data-action="new-campaign">Новая кампания</button>
+        <div class="title-wrap">
+          <p class="kicker" id="view-kicker">Личное дело</p>
+          <h1 id="view-title" tabindex="-1">На службе</h1>
+          <p class="subtitle" id="view-subtitle"></p>
+        </div>
+        <div class="top-actions player-actions" id="player-actions">
+          <button type="button" class="button ghost" data-action="new-campaign">Новая кампания</button>
+        </div>
+        <div class="top-actions" id="world-actions" hidden>
+          <button type="button" class="button ghost" data-action="export">Экспорт мира</button>
         </div>
       </header>
       <div class="page" id="content"></div>
@@ -112,157 +120,870 @@
           {origin:'Балтийская семья',pairs:[['Янис','Берзиньш'],['Марис','Калныньш'],['Андрис','Озолс'],['Петерис','Лиепиньш'],['Артурс','Залитис'],['Имантс','Ванагс'],['Юхан','Тамм'],['Тоомас','Саар'],['Пеэтер','Каск'],['Рейн','Кукк'],['Харри','Метс'],['Викторс','Гулбис'],['Эдгарс','Пукитис'],['Гунарс','Силиньш'],['Валдис','Розенталс'],['Лаймонис','Эглитис'],['Йонас','Казлаускас'],['Антанас','Яблонскис'],['Витаутас','Петраускас'],['Альгирдас','Жукаускас'],['Миндаугас','Буткус'],['Дариус','Станкявичюс'],['Римас','Шимкус'],['Юозас','Вайткус'],['Март','Киви'],['Андрес','Лаане'],['Оскар','Ильвес'],['Алар','Пярн'],['Эдуардс','Круминьш'],['Карлис','Витолс'],['Айварс','Блумс'],['Леонардс','Меднис']]}
         ]
       };
-      const RANKS=['рядовой','рядовой','ефрейтор','младший сержант','сержант','старший сержант','лейтенант','старший лейтенант','капитан','майор'];
+      const RANKS=['рядовой','ефрейтор','младший сержант','сержант','старший сержант','лейтенант','старший лейтенант','капитан','майор','подполковник','полковник'];
       const TRAITS=['спокойный под огнём','упрямый','наблюдательный','бережливый','порывистый','молчаливый','дисциплинированный','суеверный','надёжный товарищ','склонен к риску','терпеливый','резкий на язык'];
       const BACKGROUNDS={steppe:['до службы работал на железной дороге','вырос в семье ремесленников','до призыва перегонял скот','учился на механика','служил в пограничном гарнизоне','оставил дома мастерскую отца','до войны был почтовым возчиком','прошёл срочную службу в артиллерии'],republic:['до службы работал лесником','вырос у большого озера','учился на инженера-механика','до призыва был речным рыбаком','работал на бумажной фабрике','служил в береговой охране','вырос в железнодорожном посёлке','до войны ремонтировал моторы']};
-      const TACTICS={steady:{name:'Планомерное давление',attack:5,defense:8,loss:0.82,desc:'Меньше потерь, медленнее продвижение.'},assault:{name:'Лобовой штурм',attack:13,defense:0,loss:1.32,desc:'Сильный удар ценой больших потерь.'},maneuver:{name:'Фланговый манёвр',attack:9,defense:4,loss:1.02,desc:'Баланс риска и темпа.'}};
-      const LIFE_STEPS=[
-        {age:12,title:'Первый собственный выбор',prompt:'В семье и школе от тебя ждут разного. Что станет важнее сейчас?',options:[
-          {id:'study',label:'Продолжить учёбу',description:'Больше знаний и доступ к специальностям, где нужна грамотность.',effect:'education',outcome:'Ты продолжил учёбу; это расширило доступные тебе должности.'},
-          {id:'family-work',label:'Помогать семье',description:'Ты раньше включился в работу и сильнее привязан к дому.',effect:'family',outcome:'Ты стал помогать семье; домашние обязанности стали частью твоего пути.'}
-        ]},
-        {age:16,title:'Остаться или уехать',prompt:'Появляется возможность выбрать, где строить жизнь до призыва.',options:[
-          {id:'stay',label:'Остаться рядом с домом',description:'Сохраняешь знакомые связи и обязательства перед близкими.',effect:'roots',outcome:'Ты остался рядом с домом и сохранил тесные связи с близкими.'},
-          {id:'leave',label:'Уехать искать работу',description:'Новый город даёт самостоятельность и новые знакомства.',effect:'mobility',outcome:'Ты уехал искать работу; самостоятельности стало больше, а старые связи ослабли.'}
-        ]},
-        {age:18,title:'Начало службы',prompt:'Война меняет планы. Реши, как ты попадёшь в армию.',options:[
-          {id:'volunteer',label:'Записаться добровольцем',description:'Ты сам выбираешь момент и заявляешь о готовности служить.',effect:'initiative',outcome:'Ты записался добровольцем и сам ускорил начало службы.'},
-          {id:'draft',label:'Ждать призыва',description:'Ты не спешишь; решение о сроках и месте службы принимает государство.',effect:'obligation',outcome:'Ты дождался призыва; срок и место службы определило командование.'}
-        ]},
-        {age:18,title:'Выбрать службу',prompt:'Для этой наземной кампании доступны две рабочие ветки. Техническая служба пока проверяется как игровой вариант.',options:[
-          {id:'infantry',label:'Пойти в пехоту',description:'Передний край, стрелковая часть, непосредственное участие в кампании.',effect:'combat-role',role:'пехотинец',outcome:'Ты выбрал пехотную службу.'},
-          {id:'technical',label:'Попроситься в инженерную службу',description:'Работа в сапёрной роте; вариант поддержки пока не утверждён.',effect:'technical-role',role:'сапёр',outcome:'Ты выбрал инженерную службу; этот вариант пока проверочный.'}
-        ]},
-        {age:18,title:'Первое назначение',prompt:'До первого боя остаётся принять небоевое решение о месте службы.',options:[
-          {id:'plateau',label:'Принять назначение на Центральное плато',description:'Передовой участок и 1-я конная стрелковая дивизия.',effect:'frontline',sector:'plateau',outcome:'Ты принял назначение на Центральное плато.'},
-          {id:'crossing',label:'Попросить службу у Южной переправы',description:'Речной участок и 8-я моторизованная дивизия.',effect:'transfer',sector:'crossing',outcome:'Ты попросил назначение у Южной переправы.'}
-        ]}
-      ];
-      const VIEWS={campaign:{title:'Сводка фронта',kicker:'Оперативное управление · кампания',sub:'Война продолжается, даже если игрок не вступает в бой.'},forces:{title:'Соединения',kicker:'Боевой порядок · дивизии',sub:'Состав, боеспособность и подчинённые подразделения.'},people:{title:'Личный состав',kicker:'Персоналии · судьбы',sub:'Именные участники кампании и их биографии по дням.'},history:{title:'Хроника кампании',kicker:'Журнал событий · кампания',sub:'Приказы, столкновения и персональные исходы в порядке времени.'},life:{title:'Моя жизнь',kicker:'Вид игрока · биография',sub:'От рождения до первого назначения. Боевые действия пока опущены.'}};
-      let state=loadState()||createCampaign();if(!state.playerJourney)state.playerJourney=createPlayerJourney(state);let mode='developer';let view='campaign';let selectedDivision=state.divisions.find(d=>d.id===state.selectedDivisionId)?.id||state.divisions[0]?.id;let selectedPerson=null;let peopleFilter='all';let peopleQuery='';let eventFilter='all';let toastTimer=null;
+      const VIEWS = {
+        player: { title: 'На службе', kicker: 'Игрок' },
+        campaign: { title: 'Сводка фронта', kicker: 'Мир', sub: 'Текущее состояние кампании.' },
+        forces: { title: 'Части', kicker: 'Мир', sub: 'Соединения, подразделения и именной состав.' },
+        countries: { title: 'Страны и народы', kicker: 'Мир', sub: 'Страны и группы происхождения, представленные в кампании.' },
+        people: { title: 'Все люди', kicker: 'Мир', sub: 'Именной реестр кампании.' },
+        history: { title: 'Хроника кампании', kicker: 'Мир', sub: 'Приказы, бои и судьбы людей по дням.' }
+      };
+      const PERSON_OUTCOMES = {
+        returned: { title: 'Ты вернулся в часть', text: 'Ты пережил бой и вернулся без ранения.' },
+        promoted: { title: 'Ты вернулся с повышением', text: 'После боя командование присвоило тебе новое звание.' },
+        wounded: { title: 'Тебя эвакуировали', text: 'Ты получил ранение. Ближайшие дни пройдут в госпитале.' },
+        captured: { title: 'Ты в плену', text: 'После боя ты оказался в плену. Теперь ты ждёшь обмена пленными.' },
+        fallen: { title: 'Твоя служба закончилась', text: 'Ты погиб в бою. Кампания продолжается.' }
+      };
+      let state = loadState() || createCampaign();
+      restorePlayer(state);
+      let view = 'player';
+      let worldView = 'campaign';
+      let selectedDivision = state.divisions.find(d => d.id === state.selectedDivisionId)?.id || state.divisions[0]?.id;
+      let selectedPerson = null;
+      let peopleFilter = 'all';
+      let countryFilter = 'all';
+      let originFilter = 'all';
+      let peopleQuery = '';
+      let eventFilter = 'all';
+      let toastTimer;
+
       function rnd(n){return Math.floor(Math.random()*n)}function between(a,b){return a+rnd(b-a+1)}function pick(a){return a[rnd(a.length)]}function clamp(n,a,b){return Math.max(a,Math.min(b,n))}function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
       function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-      function createPlayerJourney(s){
-        const faction=s.playerFaction||'steppe';
-        const used=new Set(s.people.map(p=>p.name));
-        const pool=CULTURES[faction].flatMap(c=>c.pairs.map(([first,last])=>({first,last,origin:c.origin})));
-        const available=pool.filter(n=>!used.has(n.first+' '+n.last));
-        const n=pick(available.length?available:pool);
-        const id='player-'+Math.random().toString(36).slice(2,7).toUpperCase();
-        const family=faction==='steppe'?pick(['семья железнодорожника','семья ремесленника','семья скотовода']):pick(['семья лесного рабочего','семья рыбака у озера','семья железнодорожника']);
-        const p={id,name:n.first+' '+n.last,origin:n.origin,faction,age:0,rank:'гражданский',role:'житель',regiment:'Не назначено',divisionId:null,trait:pick(TRAITS),background:family,status:'civilian',joinedDay:null,battles:0,history:[]};
-        s.people.push(p);
-        return {personId:id,faction,family,age:0,stage:0,started:false,done:false,role:null,assignment:null,choices:[],effects:{},events:[{age:0,title:'Рождение',text:'Ты родился в '+family+'. Происхождение семьи: '+n.origin+'.'}]};
+      function isInBattle(person, battle) {
+        return person.divisionId === battle.attackerDivision || person.divisionId === battle.defenderDivision;
       }
-      function createCampaign(){
-        const s={version:1,id:'OP-'+Math.random().toString(36).slice(2,7).toUpperCase(),day:1,view:'campaign',created:new Date().toISOString(),campaignName:'Борьба за Центральное плато',playerFaction:'steppe',tactic:'steady',sectors:[{id:'plateau',name:'Центральное плато',terrain:'Холмистая степь',control:46,pressure:52,objective:'Высота 214'},{id:'crossing',name:'Южная переправа',terrain:'Река и пойма',control:38,pressure:44,objective:'Железнодорожный мост'}],divisions:[],people:[],events:[],activeBattle:null,selectedDivisionId:'st-1',battles:0};
-        const defs=[
-          {id:'st-1',faction:'steppe',name:'1-я конная стрелковая дивизия',corps:'III степной корпус',sector:'plateau',strength:78,supply:69,morale:76,experience:28,number:'01'},
-          {id:'rp-1',faction:'republic',name:'3-я озёрная стрелковая дивизия',corps:'I северный корпус',sector:'plateau',strength:74,supply:82,morale:72,experience:35,number:'02'},
-          {id:'st-2',faction:'steppe',name:'8-я моторизованная дивизия',corps:'III степной корпус',sector:'crossing',strength:68,supply:61,morale:67,experience:24,number:'03'},
-          {id:'rp-2',faction:'republic',name:'14-я северная егерская дивизия',corps:'I северный корпус',sector:'crossing',strength:71,supply:73,morale:80,experience:39,number:'04'}
+
+      function getPlayer() {
+        return state.people.find(person => person.id === state.playerId);
+      }
+
+      function availableSoldiers(s) {
+        return s.people.filter(person => person.status === 'active' &&
+          s.divisions.some(division => division.id === person.divisionId));
+      }
+
+      function chooseRandomSoldier(s) {
+        const available = availableSoldiers(s);
+        const fieldPersonnel = available.filter(person => person.regiment !== 'штаб дивизии');
+        const pool = fieldPersonnel.length ? fieldPersonnel : available;
+        const nearby = s.activeBattle.resolved ? [] : pool.filter(person => isInBattle(person, s.activeBattle));
+        return pick(nearby.length ? nearby : pool);
+      }
+
+      function restorePlayer(s) {
+        const isAssigned = person => s.divisions.some(division => division.id === person.divisionId);
+        if (s.people.some(person => person.id === s.playerId && isAssigned(person))) return;
+        // Keep an assigned character from saves made before the service screen.
+        const previous = s.playerJourney?.done && s.people.find(person =>
+          person.id === s.playerJourney.personId && isAssigned(person));
+        s.playerId = (previous || chooseRandomSoldier(s))?.id ?? null;
+      }
+
+      function createCampaign() {
+        const campaign = {
+          version: 1,
+          id: 'OP-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
+          day: 1,
+          created: new Date().toISOString(),
+          campaignName: 'Борьба за Центральное плато',
+          sectors: [
+            {id:'plateau',name:'Центральное плато',terrain:'Холмистая степь',control:46,pressure:52,objective:'Высота 214'},
+            {id:'crossing',name:'Южная переправа',terrain:'Река и пойма',control:38,pressure:44,objective:'Железнодорожный мост'}
+          ],
+          divisions: [
+            {id:'st-1',faction:'steppe',name:'1-я конная стрелковая дивизия',corps:'III степной корпус',sector:'plateau',strength:78,supply:69,morale:76,experience:28,number:'01'},
+            {id:'rp-1',faction:'republic',name:'3-я озёрная стрелковая дивизия',corps:'I северный корпус',sector:'plateau',strength:74,supply:82,morale:72,experience:35,number:'02'},
+            {id:'st-2',faction:'steppe',name:'8-я моторизованная дивизия',corps:'III степной корпус',sector:'crossing',strength:68,supply:61,morale:67,experience:24,number:'03'},
+            {id:'rp-2',faction:'republic',name:'14-я северная егерская дивизия',corps:'I северный корпус',sector:'crossing',strength:71,supply:73,morale:80,experience:39,number:'04'}
+          ],
+          people: [],
+          events: [],
+          battles: 0
+        };
+        const names = new Set();
+        const staff = [
+          ['командир дивизии', 'полковник'],
+          ['начальник штаба', 'майор'],
+          ['заместитель по снабжению', 'капитан']
         ];
-        const used=new Set();
-        for(const d of defs){d.regiments=[`${d.name.startsWith('1-я')?'1-й':d.name.startsWith('3-я')?'3-й':d.name.startsWith('8-я')?'8-й':'14-й'} стрелковый полк`,'артиллерийская группа','сапёрная рота'];d.history=[];s.divisions.push(d);for(let i=0;i<16;i++){const pool=CULTURES[d.faction].flatMap(c=>c.pairs.map(([first,last])=>({first,last,origin:c.origin}))).filter(x=>!used.has(x.first+' '+x.last));const n=pick(pool);used.add(n.first+' '+n.last);const person={id:`${d.id}-P${String(i+1).padStart(2,'0')}`,name:n.first+' '+n.last,origin:n.origin,age:between(19,43),rank:RANKS[Math.min(RANKS.length-1,Math.floor(i/1.7))],role:i<3?['командир дивизии','начальник штаба','заместитель по снабжению'][i]:i<7?pick(['командир роты','офицер связи','артиллерийский наблюдатель','инженер']):pick(['пехотинец','пулемётчик','сапёр','радист','санитар','водитель','разведчик']),regiment:i<3?'штаб дивизии':d.regiments[(i-3)%d.regiments.length],divisionId:d.id,trait:pick(TRAITS),background:pick(BACKGROUNDS[d.faction]),status:'active',joinedDay:1,battles:0,history:[{day:1,text:`Зачислен в состав ${d.name}. ${pick(BACKGROUNDS[d.faction])}.`,type:'neutral'}]};s.people.push(person)}}
-        s.playerJourney=createPlayerJourney(s);
-        addEvent(s,'Оперативная сводка: обе стороны развёрнуты у Центрального плато и Южной переправы. Командование готовит первое столкновение.','command');s.activeBattle=makeBattle(s);addEvent(s,`Назначен бой за участок «${sectorName(s,s.activeBattle.sectorId)}». ${FACTIONS[s.activeBattle.attacker].short} готовит наступление.`,'command');return s;
+        const specialties = [
+          ['пехотинец', 0], ['пулемётчик', 0], ['радист', 0], ['санитар', 0],
+          ['разведчик', 0], ['артиллерист', 1], ['сапёр', 2], ['водитель', 1]
+        ];
+        for (const division of campaign.divisions) {
+          const regimentNumber = division.name.split('-')[0];
+          division.regiments = [regimentNumber + '-й стрелковый полк', 'артиллерийская группа', 'сапёрная рота'];
+          division.history = [];
+          const availableNames = CULTURES[division.faction].flatMap(culture => culture.pairs.map(([first, last]) => ({
+            name: first + ' ' + last, origin: culture.origin
+          }))).filter(person => !names.has(person.name));
+          for (let i = 0; i < 16; i++) {
+            const nameIndex = rnd(availableNames.length);
+            const [identity] = availableNames.splice(nameIndex, 1);
+            names.add(identity.name);
+            const [role, regimentIndex] = i < staff.length ? [staff[i][0], null] : pick(specialties);
+            const rank = i < staff.length ? staff[i][1] : pick(['рядовой', 'рядовой', 'ефрейтор', 'младший сержант']);
+            const background = pick(BACKGROUNDS[division.faction]);
+            const person = {
+              ...identity,
+              id: division.id + '-P' + String(i + 1).padStart(2, '0'),
+              age: between(19, 43),
+              rank,
+              role,
+              regiment: regimentIndex === null ? 'штаб дивизии' : division.regiments[regimentIndex],
+              divisionId: division.id,
+              trait: pick(TRAITS),
+              background,
+              status: 'active',
+              joinedDay: 1,
+              battles: 0,
+              history: []
+            };
+            record(person, 1, 'Зачислен в часть: ' + division.name + '.', 'command', background);
+            campaign.people.push(person);
+          }
+        }
+        addEvent(campaign, 'Обе стороны развёрнуты на Центральном плато и у Южной переправы.', 'command');
+        scheduleBattle(campaign);
+        return campaign;
       }
-      function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return null;const x=JSON.parse(raw);if(x&&x.version===1&&Array.isArray(x.divisions)&&Array.isArray(x.people)&&Array.isArray(x.sectors)&&x.activeBattle)return x}catch(e){}return null}
-      function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));const el=document.getElementById('save-state');if(el)el.textContent='Сохранено в этом браузере'}catch(e){const el=document.getElementById('save-state');if(el)el.textContent='Не удалось сохранить локально'}}
-      function addEvent(s,text,type='neutral',sub=''){if(!s||!Array.isArray(s.events)){sub=type==='neutral'?'':type;type=text||'neutral';text=s;s=state}s.events.unshift({id:`E${Date.now()}-${Math.random().toString(36).slice(2,5)}`,day:s.day,text,sub,type});if(s.events.length>700)s.events.length=700}
-      function sectorName(s,id){return s.sectors.find(x=>x.id===id)?.name||'неизвестный участок'}function divisionName(s,id){return s.divisions.find(x=>x.id===id)?.name||'неизвестное соединение'}
-      function makeBattle(s){const sector=s.sectors[(s.day-1)%s.sectors.length];const attacker=sector.control>=50?'steppe':'republic';const defender=attacker==='steppe'?'republic':'steppe';const a=s.divisions.find(d=>d.faction===attacker&&d.sector===sector.id);const d=s.divisions.find(x=>x.faction===defender&&x.sector===sector.id);return{day:s.day,sectorId:sector.id,attacker,defender,attackerDivision:a.id,defenderDivision:d.id,resolved:false,result:null}}
-      function baseScore(d){return d.strength*.42+d.supply*.20+d.morale*.22+d.experience*.16}
-      function applySideLoss(s,d,won,tacticKey){const tactic=TACTICS[tacticKey],loss=clamp((between(22,52)/10)*(tactic?.loss||1)*(won?.8:1.12),1.2,8);d.strength=clamp(d.strength-loss,12,100);d.supply=clamp(d.supply-between(3,8),5,100);d.morale=clamp(d.morale+(won?between(2,6):-between(4,9)),15,100);d.experience=clamp(d.experience+between(1,3),0,100);
-        const available=s.people.filter(p=>p.divisionId===d.id&&p.status==='active');const group=shuffle([...available]).slice(0,Math.min(4,available.length));const affected=Math.max(1,Math.ceil(loss/2.7));for(let i=0;i<group.length;i++){const p=group[i];p.battles++;if(i>=affected&&Math.random()>.65){record(p,s.day,`Участвовал в бою за участок «${sectorName(s,s.activeBattle.sectorId)}»; вышел из него без ранения.`,'battle');continue}const r=Math.random();if(r<(won?.025:.055)){p.status='fallen';record(p,s.day,`Погиб в бою за участок «${sectorName(s,s.activeBattle.sectorId)}».`,'fallen');addEvent(s,`${p.rank} ${p.name} погиб в бою.`,'fate',divisionName(s,d.id))}else if(r<(won?.085:.17)){p.status='captured';p.capturedDay=s.day;record(p,s.day,`Попал в плен после боя за участок «${sectorName(s,s.activeBattle.sectorId)}».`,'captured');addEvent(s,`${p.rank} ${p.name} числится в плену.`,'fate',divisionName(s,d.id))}else if(r<(won?.33:.48)){p.status='wounded';p.recoverDay=s.day+between(2,5);record(p,s.day,`Ранен в бою за участок «${sectorName(s,s.activeBattle.sectorId)}». Эвакуирован в тыл.`,'wounded');addEvent(s,`${p.rank} ${p.name} ранен и эвакуирован.`,'fate',divisionName(s,d.id))}else{record(p,s.day,`В бою за участок «${sectorName(s,s.activeBattle.sectorId)}» вывел товарищей из-под огня.`,'battle');if(won&&Math.random()<.12){p.rank=promote(p.rank);record(p,s.day,`Представлен к повышению после боя.`,'promotion');addEvent(`${p.name} представлен к повышению.`,'fate',divisionName(s,d.id))}}}
-        if(won&&Math.random()<.28){const candidate=available.find(p=>p.status==='active'&&p.battles>0);if(candidate&&Math.random()<.35){record(candidate,s.day,'Отмечен командованием за действия в бою.','commendation')}}return loss}
-      function record(p,day,text,type){p.history.unshift({day,text,type})}
-      function promote(rank){const i=RANKS.indexOf(rank);return RANKS[Math.min(RANKS.length-1,Math.max(0,i+1))]}
-      function resolveBattle(manual){const b=state.activeBattle;if(!b||b.resolved)return;const attacker=state.divisions.find(d=>d.id===b.attackerDivision),defender=state.divisions.find(d=>d.id===b.defenderDivision);const tacticKey=state.tactic;const tactic=TACTICS[tacticKey];const bonus=manual?10:0;const atk=baseScore(attacker)+(state.playerFaction===b.attacker?bonus:0)+(state.playerFaction===b.attacker?tactic.attack:0)+(Math.random()*12-6);const def=baseScore(defender)+(state.playerFaction===b.defender?bonus:0)+(state.playerFaction===b.defender?tactic.defense:0)+(Math.random()*12-6);const margin=atk-def;let winner=margin>5?b.attacker:margin< -5?b.defender:null;const sector=state.sectors.find(x=>x.id===b.sectorId);const old=sector.control;let shift=winner?between(4,10):between(1,3);if(winner==='republic')sector.control=clamp(sector.control+shift,5,95);else if(winner==='steppe')sector.control=clamp(sector.control-shift,5,95);else sector.pressure=clamp(sector.pressure+(Math.random()<.5?2:-2),15,85);const atkWon=winner===b.attacker;const defWon=winner===b.defender;const lossA=applySideLoss(state,attacker,atkWon,tacticKey);const lossD=applySideLoss(state,defender,defWon,tacticKey);state.battles++;b.resolved=true;b.winner=winner;b.margin=Math.round(margin);b.controlBefore=old;b.controlAfter=sector.control;b.manual=!!manual;b.result=winner?`${FACTIONS[winner].short} удержала инициативу; линия контроля сдвинулась на ${Math.abs(sector.control-old)} пунктов.`:'Бой завершился без решающего перевеса; стороны перегруппировываются.';const who=winner?`${FACTIONS[winner].short} одержала верх`: 'исход не определён';const involvement=manual?' Игрок вмешался в бой.':' Бой прошёл без прямого участия игрока.';addEvent(state,`Бой за «${sector.name}»: ${who}. Потери боеспособности: ${FACTIONS[b.attacker].short} −${lossA.toFixed(1)}%, ${FACTIONS[b.defender].short} −${lossD.toFixed(1)}%.${involvement}`,'battle',`${divisionName(state,attacker.id)} против ${divisionName(state,defender.id)}`);render();save()}
-      function recoverPeople(){for(const p of state.people){if(p.status==='wounded'&&p.recoverDay<=state.day){p.status='active';record(p,state.day,'Выписан из госпиталя и вернулся в строй.','recovery');addEvent(state,`${p.name} вернулся в строй после ранения.`,'fate',divisionName(state,p.divisionId))}else if(p.status==='captured'&&state.day-p.capturedDay>=4&&Math.random()<.12){p.status='active';record(p,state.day,'Освобождён при обмене пленными и вернулся в часть.','recovery');addEvent(`${p.name} вернулся из плена после обмена.`,'fate',divisionName(state,p.divisionId))}}}
-      function advanceOneDay(){if(!state.activeBattle.resolved)resolveBattle(false);state.day++;for(const d of state.divisions){d.supply=clamp(d.supply+between(2,5),0,100);d.strength=clamp(d.strength+(d.supply>35?between(0,2):0),12,100);d.morale=clamp(d.morale+between(0,2),10,100)}recoverPeople();state.activeBattle=makeBattle(state);addEvent(state,`Штаб назначил новое столкновение у участка «${sectorName(state,state.activeBattle.sectorId)}». ${FACTIONS[state.activeBattle.attacker].short} атакует.`,'command',`День ${state.day}`)}
-      function runDays(n){for(let i=0;i<n;i++)advanceOneDay();save();render();toast(`Прогнано ${n} ${n===1?'сутки':n<5?'суток':'суток'}. События и судьбы записаны.`)}
-      function factionName(id){return FACTIONS[id]?.name||id}function pct(n){return Math.round(n)+'%'}
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved?.version === 1 && saved.activeBattle &&
+              [saved.divisions, saved.people, saved.sectors, saved.events].every(Array.isArray) &&
+              saved.divisions.length && saved.sectors.length) return saved;
+        } catch {
+          // Local storage can be unavailable or contain an unreadable save.
+        }
+        return null;
+      }
+
+      function save() {
+        const label = document.getElementById('save-state');
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          label.textContent = 'Сохранено в браузере';
+        } catch {
+          label.textContent = 'Не удалось сохранить';
+        }
+      }
+
+      function addEvent(s, text, type = 'neutral', sub = '') {
+        s.events.unshift({day: s.day, text, sub, type});
+        if (s.events.length > 700) s.events.length = 700;
+      }
+
+      function record(person, day, text, type, sub = '') {
+        person.history.unshift({day, text, type, sub});
+      }
+
+      function sectorName(s, id) {
+        return s.sectors.find(sector => sector.id === id)?.name || 'Неизвестный участок';
+      }
+
+      function divisionName(s, id) {
+        return s.divisions.find(division => division.id === id)?.name || 'Неизвестная часть';
+      }
+
+      function scheduleBattle(s) {
+        const sector = s.sectors[(s.day - 1) % s.sectors.length];
+        const attacker = sector.control >= 50 ? 'steppe' : 'republic';
+        const defender = attacker === 'steppe' ? 'republic' : 'steppe';
+        const attackingDivision = s.divisions.find(d => d.faction === attacker && d.sector === sector.id);
+        const defendingDivision = s.divisions.find(d => d.faction === defender && d.sector === sector.id);
+        s.activeBattle = {
+          day: s.day,
+          sectorId: sector.id,
+          attacker,
+          defender,
+          attackerDivision: attackingDivision.id,
+          defenderDivision: defendingDivision.id,
+          resolved: false
+        };
+        addEvent(s, `Назначен бой у участка «${sector.name}».`, 'command',
+          `${attackingDivision.name} против ${defendingDivision.name}`);
+      }
+
+      function baseScore(division) {
+        return division.strength * .42 + division.supply * .20 +
+          division.morale * .22 + division.experience * .16;
+      }
+
+      function advanceRank(person) {
+        const index = RANKS.indexOf(person.rank);
+        if (index < 0 || index >= RANKS.length - 1) return false;
+        person.rank = RANKS[index + 1];
+        return true;
+      }
+
+      function applyPersonOutcome(s, person, division, won, chance) {
+        const location = `участок «${sectorName(s, s.activeBattle.sectorId)}»`;
+        person.battles++;
+        if (chance < (won ? .025 : .055)) {
+          person.status = 'fallen';
+          record(person, s.day, `Погиб в бою (${location}).`, 'fallen');
+          addEvent(s, `${person.name} погиб в бою.`, 'fate', division.name);
+          return 'fallen';
+        }
+        if (chance < (won ? .085 : .17)) {
+          person.status = 'captured';
+          person.capturedDay = s.day;
+          record(person, s.day, `Попал в плен после боя (${location}).`, 'captured');
+          addEvent(s, `${person.name} попал в плен.`, 'fate', division.name);
+          return 'captured';
+        }
+        if (chance < (won ? .33 : .48)) {
+          person.status = 'wounded';
+          person.recoverDay = s.day + between(2, 5);
+          record(person, s.day, `Ранен в бою (${location}). Эвакуирован в госпиталь.`, 'wounded');
+          addEvent(s, `${person.name} ранен и эвакуирован.`, 'fate', division.name);
+          return 'wounded';
+        }
+        const promoted = won && Math.random() < .12 && advanceRank(person);
+        record(person, s.day, `Вернулся после боя без ранения (${location}).`, 'battle');
+        if (promoted) {
+          record(person, s.day, `После боя получил новое звание: ${person.rank}.`, 'promotion');
+          addEvent(s, `${person.name} получил повышение.`, 'fate', division.name);
+        }
+        return promoted ? 'promoted' : 'returned';
+      }
+
+      function applySideLoss(s, division, won, participant, scene, help) {
+        const loss = clamp(between(22, 52) / 10 * (won ? .8 : 1.12), 1.2, 8);
+        division.strength = clamp(division.strength - loss, 12, 100);
+        division.supply = clamp(division.supply - between(3, 8), 5, 100);
+        division.morale = clamp(division.morale + (won ? between(2, 6) : -between(4, 9)), 15, 100);
+        division.experience = clamp(division.experience + between(1, 3), 0, 100);
+        const hero = participant?.divisionId === division.id ? participant : null;
+        const others = s.people.filter(person => person.divisionId === division.id &&
+          person.status === 'active' && person.id !== s.playerId);
+        const comrade = hero && scene?.comradeId ? others.find(person => person.id === scene.comradeId) : null;
+        const participants = [hero, comrade].filter(Boolean);
+        participants.push(...shuffle(others.filter(person => person !== comrade)).slice(0, 4 - participants.length));
+        const exposed = Math.max(1, Math.ceil(loss / 2.7));
+        let heroOutcome;
+        let helped = false;
+        for (let i = 0; i < participants.length; i++) {
+          const person = participants[i];
+          let chance = i < exposed || Math.random() <= .65 ? Math.random() : 1;
+          if (person === hero && help) chance /= 1.25;
+          if (person === comrade && help && hero.status === 'active') {
+            chance *= 1.7;
+            helped = true;
+          }
+          const outcome = applyPersonOutcome(s, person, division, won, chance);
+          if (person === hero) heroOutcome = outcome;
+        }
+        return {loss, heroOutcome, comrade, helped};
+      }
+
+      function resolveBattle(s, options = {}) {
+        const battle = s.activeBattle;
+        if (battle.resolved) return;
+        const {participant = null, skipped = null, choice = null} = options;
+        const attacker = s.divisions.find(d => d.id === battle.attackerDivision);
+        const defender = s.divisions.find(d => d.id === battle.defenderDivision);
+        const sector = s.sectors.find(item => item.id === battle.sectorId);
+        const attack = baseScore(attacker) + Math.random() * 12 - 6;
+        const defense = baseScore(defender) + Math.random() * 12 - 6;
+        const margin = attack - defense;
+        let winner = null;
+        if (margin > 5) winner = battle.attacker;
+        if (margin < -5) winner = battle.defender;
+        const before = sector.control;
+        if (winner) {
+          const shift = between(4, 10) * (winner === 'republic' ? 1 : -1);
+          sector.control = clamp(sector.control + shift, 5, 95);
+        } else {
+          sector.pressure = clamp(sector.pressure + (Math.random() < .5 ? 2 : -2), 15, 85);
+        }
+
+        const scene = participant && battle.playerScene?.personId === participant.id ? battle.playerScene : null;
+        const help = Boolean(scene?.comradeId && choice === 'help');
+        const attackResult = applySideLoss(s, attacker, winner === battle.attacker, participant, scene, help);
+        const defenseResult = applySideLoss(s, defender, winner === battle.defender, participant, scene, help);
+        const shift = Math.abs(sector.control - before);
+        const outcome = winner ? `Перевес у стороны «${factionName(winner)}».` : 'Бой завершился без решающего перевеса.';
+        battle.resolved = true;
+        battle.winner = winner;
+        battle.controlBefore = before;
+        battle.controlAfter = sector.control;
+        battle.result = `${outcome} ${shift ? `Изменение контроля: ${shift} п. п.` : 'Линия контроля осталась на месте.'}`;
+        s.battles++;
+
+        const personal = attackResult.heroOutcome ? attackResult : defenseResult;
+        if (participant && personal.heroOutcome) {
+          let note = '';
+          if (personal.comrade) {
+            const comrade = personal.comrade;
+            if (help) {
+              note = personal.helped
+                ? `Ты остался рядом, чтобы помочь. По донесению, ${comrade.name} ${statusLabel(comrade.status).toLowerCase()}.`
+                : `Ты остался, чтобы помочь. Что стало с товарищем, пока неизвестно.`;
+              if (personal.helped) record(comrade, s.day, `Получил помощь. Рядом был ${participant.name}.`, 'battle');
+            } else {
+              note = 'Когда товарищ отстал, ты ушёл с группой.';
+            }
+            record(participant, s.day, note, 'battle');
+          }
+          battle.playerResult = {personId: participant.id, outcome: personal.heroOutcome, note};
+        } else if (skipped) {
+          record(skipped, s.day, `Остался при части, пока подразделение участвовало в бою (${sector.name}).`, 'neutral');
+          battle.playerResult = {personId: skipped.id, outcome: 'skipped'};
+        }
+
+        addEvent(s, `Бой за «${sector.name}». ${battle.result}`, 'battle',
+          `${attacker.name} −${attackResult.loss.toFixed(1)} п. п. · ${defender.name} −${defenseResult.loss.toFixed(1)} п. п. боеспособности`);
+      }
+
+      function recoverPeople(s) {
+        for (const person of s.people) {
+          if (person.status === 'wounded' && person.recoverDay <= s.day) {
+            person.status = 'active';
+            delete person.recoverDay;
+            record(person, s.day, 'Выписан из госпиталя и вернулся в строй.', 'recovery');
+            addEvent(s, `${person.name} вернулся в строй.`, 'fate', divisionName(s, person.divisionId));
+          } else if (person.status === 'captured' && s.day - person.capturedDay >= 4 && Math.random() < .12) {
+            person.status = 'active';
+            delete person.capturedDay;
+            record(person, s.day, 'Освобождён при обмене и вернулся в часть.', 'recovery');
+            addEvent(s, `${person.name} вернулся из плена.`, 'fate', divisionName(s, person.divisionId));
+          }
+        }
+      }
+
+      function advanceOneDay(s) {
+        if (!s.activeBattle.resolved) resolveBattle(s);
+        s.day++;
+        for (const division of s.divisions) {
+          division.supply = clamp(division.supply + between(2, 5), 0, 100);
+          division.strength = clamp(division.strength + (division.supply > 35 ? between(0, 2) : 0), 12, 100);
+          division.morale = clamp(division.morale + between(0, 2), 10, 100);
+        }
+        recoverPeople(s);
+        scheduleBattle(s);
+      }
+
+      function currentPlayerOrder() {
+        const person = getPlayer();
+        return person?.status === 'active' && !state.activeBattle.resolved &&
+          isInBattle(person, state.activeBattle) ? person : null;
+      }
+
+      function enterBattle() {
+        const person = currentPlayerOrder();
+        if (!person || state.activeBattle.playerScene) return;
+        const comrades = state.people.filter(candidate => candidate.id !== person.id &&
+          candidate.divisionId === person.divisionId && candidate.status === 'active' &&
+          candidate.regiment !== 'штаб дивизии');
+        const unitMates = comrades.filter(candidate => candidate.regiment === person.regiment);
+        if (comrades.length && (person.battles === 0 || Math.random() < .5)) {
+          const comrade = pick(unitMates.length ? unitMates : comrades);
+          state.activeBattle.playerScene = {personId: person.id, comradeId: comrade.id};
+        } else {
+          resolveBattle(state, {participant: person});
+        }
+        refreshPlayer();
+      }
+
+      function finishBattle(choice) {
+        const person = currentPlayerOrder();
+        if (!person || state.activeBattle.playerScene?.personId !== person.id) return;
+        if (choice !== 'help' && choice !== 'leave') return;
+        resolveBattle(state, {participant: person, choice});
+        refreshPlayer();
+      }
+
+      function stayWithUnit() {
+        const person = currentPlayerOrder();
+        if (!person || state.activeBattle.playerScene) return;
+        resolveBattle(state, {skipped: person});
+        refreshPlayer();
+      }
+
+      function nextPlayerDay() {
+        if (currentPlayerOrder()) return;
+        advanceOneDay(state);
+        if (!getPlayer()) restorePlayer(state);
+        refreshPlayer();
+      }
+
+      function takeAnotherSoldier() {
+        const current = getPlayer();
+        if (current && current.status !== 'fallen') return;
+        const next = chooseRandomSoldier(state);
+        if (!next) return;
+        state.playerId = next.id;
+        refreshPlayer();
+      }
+
+      function factionName(id){return FACTIONS[id]?.name||id||"—"}function pct(n){return Math.round(n)+'%'}
       function initials(name){return name.split(' ').map(x=>x[0]).slice(0,2).join('')}
       function statusLabel(s){return{active:'В строю',wounded:'Ранен',captured:'В плену',fallen:'Погиб',civilian:'Гражданский'}[s]||s}
       function statusClass(s){return s==='active'?'active':s}
-      function eventType(type){return type==='battle'?'battle':type==='fate'?'fate':type==='fallen'?'fate':'normal'}
-      function render(){const page=VIEWS[view]||VIEWS.campaign;document.getElementById('view-title').textContent=page.title;document.getElementById('view-kicker').textContent=page.kicker;document.getElementById('view-subtitle').textContent=page.sub;const playerMode=mode==='player';document.body.classList.toggle('mode-player',playerMode);document.getElementById('developer-nav').hidden=playerMode;document.getElementById('player-nav').hidden=!playerMode;document.querySelectorAll('.mode-tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.querySelector('.top-actions').style.display=playerMode?'none':'flex';const root=document.getElementById('content');root.innerHTML=view==='life'?renderLife():view==='campaign'?renderCampaign():view==='forces'?renderForces():view==='people'?renderPeople():renderHistory();save()}
+      function eventType(type) {
+        if (type === 'battle') return 'battle';
+        return ['fate', 'wounded', 'captured', 'fallen'].includes(type) ? 'fate' : 'normal';
+      }
+      function render({focus = false} = {}) {
+        const page = VIEWS[view];
+        const playing = view === 'player';
+        const subtitle = document.getElementById('view-subtitle');
+        document.getElementById('view-title').textContent = page.title;
+        document.getElementById('view-kicker').textContent = page.kicker;
+        subtitle.textContent = page.sub || '';
+        subtitle.hidden = !page.sub;
+        document.getElementById('world-nav').hidden = playing;
+        document.getElementById('player-actions').hidden = !playing;
+        document.getElementById('world-actions').hidden = playing;
+        document.querySelectorAll('.mode-tab').forEach(button => {
+          const active = button.dataset.mode === (playing ? 'player' : 'world');
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        document.querySelectorAll('#world-nav button').forEach(button => {
+          const active = button.dataset.view === view;
+          button.classList.toggle('active', active);
+          if (active) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        });
+        const screens = {
+          player: renderPlayer, campaign: renderCampaign, forces: renderForces,
+          countries: renderCountries, people: renderPeople, history: renderHistory
+        };
+        document.getElementById('content').innerHTML = screens[view]();
+        if (focus) {
+          const heading = document.getElementById('service-heading') || document.getElementById('view-title');
+          heading.focus({preventScroll: true});
+        }
+      }
+
       function renderStats(){const control=state.sectors.reduce((a,x)=>a+x.control,0)/state.sectors.length;const active=state.people.filter(p=>p.status==='active').length;const losses=state.people.filter(p=>p.status==='fallen').length;const avgSupply=state.divisions.reduce((a,x)=>a+x.supply,0)/state.divisions.length;return`<div class="grid stats"><div class="stat"><div class="stat-label">День кампании</div><div class="stat-value">${String(state.day).padStart(2,'0')}</div><div class="stat-foot">${state.battles} завершённых столкновений</div></div><div class="stat"><div class="stat-label">Контроль Республики</div><div class="stat-value">${Math.round(control)}%</div><div class="stat-foot">Среднее по двум участкам</div></div><div class="stat"><div class="stat-label">Именной состав</div><div class="stat-value">${active}<span style="font:10px Segoe UI;color:#849080"> / ${state.people.length} в строю</span></div><div class="stat-foot">${losses} погибших · ${state.people.filter(p=>p.status==='wounded').length} раненых · ${state.people.filter(p=>p.status==='captured').length} в плену</div></div><div class="stat"><div class="stat-label">Запас снабжения</div><div class="stat-value">${Math.round(avgSupply)}%</div><div class="stat-foot">Средний показатель четырёх дивизий</div></div></div>`}
-      function renderCampaign(){const b=state.activeBattle;const atk=state.divisions.find(d=>d.id===b.attackerDivision),def=state.divisions.find(d=>d.id===b.defenderDivision);const avg=state.sectors.reduce((a,x)=>a+x.control,0)/state.sectors.length;return`${renderStats()}<div class="campaign-hero"><div class="hero-copy"><div class="eyebrow">Операция «Центральное плато» · день ${state.day}</div><h2>Участок фронта меняется после каждого столкновения</h2><p>Приказы и снабжение двигают войну сами. Выберите сторону, вмешайтесь в текущий бой или прогоните несколько суток и изучите последствия.</p></div><div class="hero-progress"><div class="progress-caption"><span>Контроль Республики</span><span>${Math.round(avg)} / 100</span></div><div class="progress-track"><i style="width:${avg}%"></i></div><div class="progress-caption" style="margin:6px 0 0"><span>Степь</span><span>Республика</span></div></div></div><div class="grid split"><section class="grid" style="gap:14px"><div class="panel map-panel"><div class="map-head"><div><div class="eyebrow">Линия соприкосновения</div><h3 style="font:500 16px Georgia,serif;margin:4px 0 0">Два участка · соединения на позициях</h3></div><span class="tag gold"><span class="dot"></span>Симуляция активна</span></div><div class="map-body"><div class="front-line">${state.sectors.map(sec=>renderSector(sec)).join('')}</div><div class="scenario-note">Полоса контроля — условная доля участка, удерживаемая Республикой. Это демонстрационная модель, не каноническая карта мира.</div></div></div>${renderDivisions(false)}</section><section class="grid" style="gap:14px">${renderBattle(b,atk,def)}<div class="panel"><div class="panel-title"><div><h3>Последние события</h3><p>Краткая лента кампании</p></div><button class="inline-link" data-view="history">Вся хроника →</button></div>${renderEventRows(state.events.slice(0,6))}</div></section></div>`}
+      function renderCampaign() {
+        const battle = state.activeBattle;
+        return `${renderStats()}
+          <div class="grid split">
+            <section class="grid">
+              <div class="panel map-panel">
+                <div class="map-head"><div>
+                  <div class="eyebrow">${safe(state.campaignName)}</div>
+                  <h3 style="font:500 16px Georgia,serif;margin:4px 0 0">Линия фронта</h3>
+                </div></div>
+                <div class="map-body"><div class="front-line">${state.sectors.map(renderSector).join('')}</div></div>
+              </div>
+              ${renderDivisions()}
+            </section>
+            <section class="grid">
+              ${renderWorldBattle(battle)}
+              <div class="panel">
+                <div class="panel-title"><div><h3>Последние события</h3></div>
+                  <button type="button" class="inline-link" data-view="history">Вся хроника →</button>
+                </div>
+                ${renderEventRows(state.events.slice(0,6))}
+              </div>
+            </section>
+          </div>`;
+      }
+
       function renderSector(sec){const st=state.divisions.find(d=>d.sector===sec.id&&d.faction==='steppe');const rp=state.divisions.find(d=>d.sector===sec.id&&d.faction==='republic');return`<div class="sector" style="--sector-color:${sec.control>=50?FACTIONS.republic.color:FACTIONS.steppe.color}"><div class="sector-top"><div><div class="sector-name">${safe(sec.name)}</div><div class="sector-meta">${safe(sec.objective)} · <span class="terrain">⌁ ${safe(sec.terrain)}</span></div></div><span class="tag">${sec.control>58?'Республика удерживает':sec.control<42?'Степь удерживает':'Спорный участок'}</span></div><div class="sector-control"><div class="control-bar"><div class="control-fill" style="width:${sec.control}%"></div></div><div class="control-label">Республика ${Math.round(sec.control)}% · Степь ${100-Math.round(sec.control)}%</div></div><div class="sector-forces"><div class="force-mini"><span class="faction-stripe" style="background:${FACTIONS.steppe.color}"></span>${safe(st.name)}<small>боеспособность ${pct(st.strength)} · снабжение ${pct(st.supply)}</small></div><div class="vs">ПРОТИВ</div><div class="force-mini"><span class="faction-stripe" style="background:${FACTIONS.republic.color}"></span>${safe(rp.name)}<small>боеспособность ${pct(rp.strength)} · снабжение ${pct(rp.supply)}</small></div></div></div>`}
-      function renderBattle(b,atk,def){const playerIsAtk=state.playerFaction===b.attacker;const humanDiv=playerIsAtk?atk:def;const done=b.resolved;return`<div class="panel battle-card"><div class="battle-head"><div><div class="eyebrow">Текущее столкновение · день ${b.day}</div><div class="battle-title">${safe(sectorName(state,b.sectorId))}</div></div><span class="tag ${done?'cool':'gold'}"><span class="dot"></span>${done?'Бой завершён':'Приказ получен'}</span></div><div class="battle-line"><div class="battle-side ${b.attacker}"><strong>${safe(factionName(b.attacker))}</strong><small>${safe(atk.name)} · боевая готовность ${pct(atk.strength)}</small></div><span class="battle-arrow">${done?(b.winner===b.attacker?'←':'→'):'↔'}</span><div class="battle-side ${b.defender}"><strong>${safe(factionName(b.defender))}</strong><small>${safe(def.name)} · боевая готовность ${pct(def.strength)}</small></div></div>${done?`<div class="battle-result"><strong>${b.winner?`${safe(FACTIONS[b.winner].short)} получила перевес`:'Ничья'}</strong><br>${safe(b.result)} ${b.manual?'Результат изменён вмешательством игрока.':'Бой разрешён автономной симуляцией.'}</div>`:`<div class="eyebrow">Сторона игрока · ${safe(FACTIONS[state.playerFaction].short)}</div><div class="choice-row"><button class="choice ${state.playerFaction==='steppe'?'selected':''}" data-action="player-side" data-side="steppe">Степь</button><button class="choice ${state.playerFaction==='republic'?'selected':''}" data-action="player-side" data-side="republic">Республика</button></div><div class="eyebrow">Тактический приказ · ${safe(humanDiv.name)}</div><div class="choice-row">${Object.entries(TACTICS).map(([key,t])=>`<button class="choice ${state.tactic===key?'selected':''}" data-action="tactic" data-tactic="${key}" title="${safe(t.desc)}">${safe(t.name)}</button>`).join('')}</div><div class="battle-footer"><div class="battle-note">${safe(TACTICS[state.tactic].desc)}<br>Прямое вмешательство даёт выбранной стороне дополнительное преимущество.</div><button class="button primary" data-action="fight">Вступить в бой</button></div>`}<div class="scenario-note">${done?'Следующий приказ появится при переходе к новым суткам.':'Если прогнать сутки без участия, бой всё равно разрешится автоматически.'}</div></div>`}
-      function renderDivisions(compact=true){return`<div><div class="section-head"><div><h2>Соединения на фронте</h2><p>Дивизионный уровень · ${state.divisions.length} соединения</p></div>${compact?`<button class="inline-link" data-view="forces">Открыть состав →</button>`:''}</div><div class="grid division-grid">${state.divisions.map(d=>divisionCard(d)).join('')}</div></div>`}
-      function divisionCard(d){const selected=selectedDivision===d.id;const members=state.people.filter(p=>p.divisionId===d.id);return`<article class="division-card ${selected?'selected':''}" data-action="select-division" data-id="${d.id}"><div class="division-top"><div><div class="division-name"><span class="faction-stripe" style="background:${FACTIONS[d.faction].color}"></span>${safe(d.name)}</div><div class="division-sub">${safe(d.corps)} · ${safe(sectorName(state,d.sector))}</div></div><span class="tag">${members.filter(p=>p.status==='active').length}/${members.length} в строю</span></div><div class="meter-grid">${meter('Боеспособность',d.strength)}${meter('Снабжение',d.supply)}${meter('Мораль',d.morale)}</div><div class="division-foot"><div class="roster-strip">${members.slice(0,4).map(p=>`<span class="avatar mini" title="${safe(p.name)}">${safe(initials(p.name))}</span>`).join('')}<span>${members.length} именных фигур</span></div><span>Опыт ${pct(d.experience)}</span></div></article>`}
+      function renderWorldBattle(battle) {
+        const attacker = state.divisions.find(division => division.id === battle.attackerDivision);
+        const defender = state.divisions.find(division => division.id === battle.defenderDivision);
+        return `<section class="panel battle-card">
+          <div class="battle-head">
+            <div><div class="eyebrow">День ${battle.day}</div><h3 class="battle-title">${safe(sectorName(state, battle.sectorId))}</h3></div>
+            <span class="tag ${battle.resolved ? 'cool' : 'gold'}">${battle.resolved ? 'Бой завершён' : battle.playerScene ? 'Бой идёт' : 'Бой назначен'}</span>
+          </div>
+          <div class="battle-line">
+            <div class="battle-side ${attacker.faction}"><strong>${safe(attacker.name)}</strong><small>${safe(factionName(attacker.faction))} · наступает</small></div>
+            <span class="battle-arrow" aria-hidden="true">→</span>
+            <div class="battle-side ${defender.faction}"><strong>${safe(defender.name)}</strong><small>${safe(factionName(defender.faction))} · обороняется</small></div>
+          </div>
+          ${battle.resolved ? `<div class="battle-result">${safe(battle.result)}</div>` : ''}
+        </section>`;
+      }
+
+      function renderDivisions() {
+        return `<div><div class="section-head"><div><h2>Соединения на фронте</h2></div>
+          <button type="button" class="inline-link" data-view="forces">Все части →</button>
+        </div><div class="grid division-grid">${state.divisions.map(divisionCard).join('')}</div></div>`;
+      }
+
+      function divisionCard(d){const selected=selectedDivision===d.id;const members=state.people.filter(p=>p.divisionId===d.id);return`<article class="division-card ${selected?'selected':''}" data-action="select-division" data-id="${d.id}"><div class="division-top"><div><div class="division-name"><button type="button" class="division-title" data-action="select-division" data-id="${safe(d.id)}"><span class="faction-stripe" style="background:${FACTIONS[d.faction].color}"></span>${safe(d.name)}</button></div><div class="division-sub">${safe(d.corps)} · ${safe(sectorName(state,d.sector))}</div></div><span class="tag">${members.filter(p=>p.status==='active').length}/${members.length} в строю</span></div><div class="meter-grid">${meter('Боеспособность',d.strength)}${meter('Снабжение',d.supply)}${meter('Мораль',d.morale)}</div><div class="division-foot"><div class="roster-strip">${members.slice(0,4).map(p=>`<span class="avatar mini" title="${safe(p.name)}">${safe(initials(p.name))}</span>`).join('')}<span>${members.length} именных фигур</span></div><span>Опыт ${pct(d.experience)}</span></div></article>`}
       function meter(label,value){return`<div><div class="meter-label"><span>${label}</span><span>${Math.round(value)}%</span></div><div class="meter"><i style="width:${value}%;background:${value<35?'#bd7566':value<60?'#b2a066':'#91a47e'}"></i></div></div>`}
-      function renderForces(){const d=state.divisions.find(x=>x.id===selectedDivision)||state.divisions[0];const people=state.people.filter(p=>p.divisionId===d.id);return`<div class="section-head"><div><h2>Боевой порядок</h2><p>Выберите дивизию, чтобы открыть структуру и именной состав.</p></div><span class="tag">${state.divisions.length} дивизии · ${state.people.length} именных персонажей</span></div><div class="grid division-grid">${state.divisions.map(x=>divisionCard(x)).join('')}</div><div class="division-detail" style="margin-top:14px"><section class="panel"><div class="panel-title"><div><div class="eyebrow">${safe(d.corps)} · ${safe(sectorName(state,d.sector))}</div><h3 style="margin-top:5px">${safe(d.name)}</h3><p>Условная численность агрегирована; поимённо показан ключевой состав кампании.</p></div><span class="tag ${d.faction==='steppe'?'warm':'cool'}">${safe(factionName(d.faction))}</span></div><div class="meter-grid" style="margin:10px 0 15px">${meter('Боеспособность',d.strength)}${meter('Снабжение',d.supply)}${meter('Мораль',d.morale)}</div><table class="roster-table"><thead><tr><th>Имя</th><th>Звание / роль</th><th>Статус</th></tr></thead><tbody>${people.map(p=>`<tr data-action="open-person" data-id="${p.id}"><td>${safe(p.name)}</td><td>${safe(p.rank)} · ${safe(p.role)}</td><td><span class="status-dot ${statusClass(p.status)}"></span>${statusLabel(p.status)}</td></tr>`).join('')}</tbody></table></section><section class="panel"><div class="panel-title"><div><div class="eyebrow">Иерархия</div><h3>Подчинение</h3><p>Демонстрационная структура для потока приказов.</p></div></div><div class="hierarchy"><div class="hierarchy-node"><strong>${safe(d.faction==='steppe'?'Ставка Автократии':'Главное командование Республики')}</strong><small>Стратегические цели и распределение резервов</small></div><div class="hierarchy-node level-1"><strong>${safe(d.corps)}</strong><small>Оперативная задача на направлении «${safe(sectorName(state,d.sector))}»</small></div><div class="hierarchy-node level-2"><strong>${safe(d.name)}</strong><small>Боевой приказ: ${safe(state.activeBattle.sectorId===d.sector&&!state.activeBattle.resolved?'подготовиться к столкновению':'удерживать участок и восстановить боеспособность')}</small></div>${d.regiments.map((r,i)=>`<div class="hierarchy-node level-2"><strong>${safe(r)}</strong><small>${i===0?'Передний край':i===1?'Огневая поддержка':'Инженерное обеспечение'} · подчинён дивизии</small></div>`).join('')}</div><div class="scenario-note">В этой версии иерархия задаёт контекст событий. Подробное моделирование штабов, батальонов и тыловых служб пока не включено.</div></section></div>`}
-      function renderPeople(){let list=state.people.filter(p=>(peopleFilter==='all'||p.status===peopleFilter)&&(!peopleQuery||p.name.toLowerCase().includes(peopleQuery.toLowerCase())||p.rank.toLowerCase().includes(peopleQuery.toLowerCase())||p.role.toLowerCase().includes(peopleQuery.toLowerCase())));const person=list.find(p=>p.id===selectedPerson)||list[0]||null;if(person)selectedPerson=person.id;return`<div class="section-head"><div><h2>Все люди мира</h2><p>Полный сгенерированный реестр: военные, гражданские и персонаж игрока.</p></div><span class="tag gold">${state.people.length} сгенерировано</span></div><div class="page-toolbar" style="margin-bottom:12px"><input id="people-search" class="search" type="search" placeholder="Имя, звание или специальность" value="${safe(peopleQuery)}"><select id="people-filter" class="filter-select"><option value="all" ${peopleFilter==='all'?'selected':''}>Все судьбы</option><option value="civilian" ${peopleFilter==='civilian'?'selected':''}>Гражданские</option><option value="active" ${peopleFilter==='active'?'selected':''}>В строю</option><option value="wounded" ${peopleFilter==='wounded'?'selected':''}>Ранены</option><option value="captured" ${peopleFilter==='captured'?'selected':''}>В плену</option><option value="fallen" ${peopleFilter==='fallen'?'selected':''}>Погибшие</option></select><span class="tag">Найдено ${list.length}</span></div><div class="people-grid"><div class="people-list">${list.length?list.map(p=>`<div class="person-row ${person?.id===p.id?'selected':''}" data-action="select-person" data-id="${p.id}"><span class="avatar">${safe(initials(p.name))}</span><div><div class="person-name">${safe(p.name)}</div><div class="person-meta">${safe(p.rank)} · ${safe(p.role)} · ${safe(factionName(state.divisions.find(d=>d.id===p.divisionId)?.faction||p.faction))}</div></div><span class="person-status"><span class="status-dot ${statusClass(p.status)}"></span>${statusLabel(p.status)}</span></div>`).join(''):'<div class="empty">По этому фильтру никого нет.</div>'}</div>${person?renderPersonDetail(person):'<div class="panel empty">Выберите персонажа.</div>'}</div>`}
-      function renderPersonDetail(p){const d=state.divisions.find(x=>x.id===p.divisionId);return`<aside class="panel person-detail"><div class="eyebrow">Личное дело · ${safe(p.id)}</div><div class="person-identity"><div class="portrait">${safe(initials(p.name))}</div><div><h3>${safe(p.name)}</h3><p>${safe(p.rank)} · ${safe(p.role)}</p></div></div><div class="fact-grid"><div class="fact"><small>Сторона / происхождение</small><span>${safe(FACTIONS[d?.faction||p.faction||'steppe'].short)} · ${safe(p.origin)}</span></div><div class="fact"><small>Возраст</small><span>${p.age} лет</span></div><div class="fact"><small>Соединение</small><span>${safe(d?.name||'Гражданская жизнь')}</span></div><div class="fact"><small>Подразделение</small><span>${safe(p.regiment)}</span></div><div class="fact"><small>Черта</small><span>${safe(p.trait)}</span></div><div class="fact"><small>До службы</small><span>${safe(p.background)}</span></div><div class="fact"><small>Участие в боях</small><span>${p.battles}</span></div><div class="fact"><small>Судьба</small><span class="status-pill ${statusClass(p.status)}">${statusLabel(p.status)}</span></div></div><div class="timeline"><h4>Биография от рождения</h4>${p.id===state.playerJourney?.personId?renderLifeEvents(state.playerJourney.events):'<div class="empty">Развёрнутая биография пока есть только у героя игрока.</div>'}</div><div class="timeline"><h4>Хронология службы</h4>${p.history.length?renderEventRows(p.history.map((e,i)=>({day:e.day,text:e.text,type:e.type,id:`p-${i}`}))):'<div class="empty">Записей пока нет.</div>'}</div></aside>`}
-      function startPlayerLife(){
-        const j=state.playerJourney,p=state.people.find(x=>x.id===j.personId);
-        if(!j||j.started)return;
-        j.started=true;j.age=12;
-        j.events.push({age:6,title:'Детство',text:'Семейный быт и доступные возможности задают стартовые условия: '+j.family+'.'});
-        j.events.push({age:11,title:'Перед первой развилкой',text:'До войны остаётся несколько лет. Пока многое решают семья, место рождения и достаток.'});
-        if(p)p.age=12;
-        save();render();
+      function renderForces(){const d=state.divisions.find(x=>x.id===selectedDivision)||state.divisions[0];const people=state.people.filter(p=>p.divisionId===d.id);return`<div class="section-head"><div><h2>Боевой порядок</h2><p>Выберите дивизию, чтобы открыть структуру и именной состав.</p></div><span class="tag">${state.divisions.length} дивизии · ${state.people.length} именных персонажей</span></div><div class="grid division-grid">${state.divisions.map(x=>divisionCard(x)).join('')}</div><div class="division-detail" style="margin-top:14px"><section class="panel"><div class="panel-title"><div><div class="eyebrow">${safe(d.corps)} · ${safe(sectorName(state,d.sector))}</div><h3 style="margin-top:5px">${safe(d.name)}</h3><p>Условная численность агрегирована; поимённо показан ключевой состав кампании.</p></div><span class="tag ${d.faction==='steppe'?'warm':'cool'}">${safe(factionName(d.faction))}</span></div><div class="meter-grid" style="margin:10px 0 15px">${meter('Боеспособность',d.strength)}${meter('Снабжение',d.supply)}${meter('Мораль',d.morale)}</div><table class="roster-table"><thead><tr><th>Имя</th><th>Звание / роль</th><th>Статус</th></tr></thead><tbody>${people.map(p=>`<tr data-action="open-person" data-id="${p.id}"><td><button type="button" class="inline-link" data-action="open-person" data-id="${safe(p.id)}">${safe(p.name)}</button></td><td>${safe(p.rank)} · ${safe(p.role)}</td><td><span class="status-dot ${statusClass(p.status)}"></span>${statusLabel(p.status)}</td></tr>`).join('')}</tbody></table></section><section class="panel"><div class="panel-title"><div><div class="eyebrow">Иерархия</div><h3>Подчинение</h3><p>Демонстрационная структура для потока приказов.</p></div></div><div class="hierarchy"><div class="hierarchy-node"><strong>${safe(d.faction==='steppe'?'Ставка Автократии':'Главное командование Республики')}</strong><small>Стратегические цели и распределение резервов</small></div><div class="hierarchy-node level-1"><strong>${safe(d.corps)}</strong><small>Оперативная задача на направлении «${safe(sectorName(state,d.sector))}»</small></div><div class="hierarchy-node level-2"><strong>${safe(d.name)}</strong><small>Боевой приказ: ${safe(state.activeBattle.sectorId===d.sector&&!state.activeBattle.resolved?'подготовиться к столкновению':'удерживать участок и восстановить боеспособность')}</small></div>${d.regiments.map((r,i)=>`<div class="hierarchy-node level-2"><strong>${safe(r)}</strong><small>${i===0?'Передний край':i===1?'Огневая поддержка':'Инженерное обеспечение'} · подчинён дивизии</small></div>`).join('')}</div><div class="scenario-note">В этой версии иерархия задаёт контекст событий. Подробное моделирование штабов, батальонов и тыловых служб пока не включено.</div></section></div>`}
+      function personFaction(person) {
+        return state.divisions.find(division => division.id === person.divisionId)?.faction || person.faction;
       }
-      function chooseLifeOption(optionId){
-        const j=state.playerJourney,p=state.people.find(x=>x.id===j.personId),step=LIFE_STEPS[j.stage];
-        if(!j||!p||!step)return;
-        const option=step.options.find(x=>x.id===optionId);
-        if(!option)return;
-        j.choices.push({age:step.age,stage:step.title,choice:option.label});
-        j.events.push({age:step.age,title:step.title,text:option.outcome});
-        if(option.effect)j.effects[option.effect]=(j.effects[option.effect]||0)+1;
-        if(option.role){j.role=option.role;p.role=option.role}
-        p.history.unshift({day:state.day,text:'В '+step.age+' лет: '+option.label+'. '+option.outcome,type:'fate'});
-        j.stage++;
-        if(j.stage<LIFE_STEPS.length){
-          j.age=LIFE_STEPS[j.stage].age;p.age=j.age;
-        }else{
-          const target=state.divisions.find(d=>d.faction===j.faction&&d.sector===option.sector);
-          j.done=true;j.age=18;j.assignment=target?target.name:'Назначение не определено';
-          p.age=18;p.status='active';p.rank='рядовой';p.role=j.role||'пехотинец';p.joinedDay=state.day;
-          p.divisionId=target?target.id:null;
-          p.regiment=target?(p.role==='сапёр'?target.regiments[2]:target.regiments[0]):'Назначение ожидается';
-          j.events.push({age:18,title:'Получен приказ',text:'Ты зачислен в '+j.assignment+' и получил назначение до первого боя.'});
-          p.history.unshift({day:state.day,text:'Назначен в '+j.assignment+' перед первым боем.',type:'command'});
-          addEvent(state,p.name+' получил назначение в '+j.assignment+' до первого боя.','command');
+
+      function renderCountries() {
+        const cards = Object.entries(FACTIONS).map(([id, country]) => {
+          const divisions = state.divisions.filter(division => division.faction === id);
+          const residents = state.people.filter(person => personFaction(person) === id);
+          const origins = [...new Set([...CULTURES[id].map(culture => culture.origin), ...residents.map(person => person.origin)])];
+          return `<section class="panel country-panel">
+            <h3><span class="faction-stripe" style="background:${country.color}"></span>${safe(country.name)}</h3>
+            <button type="button" class="inline-link" data-action="country-people" data-country="${id}">Люди в реестре: ${residents.length} →</button>
+            <h4>Происхождение</h4><ul class="country-list">
+              ${origins.map(origin => `<li>
+                <button type="button" class="inline-link" data-action="country-people" data-country="${id}" data-origin="${safe(origin)}">${safe(origin)}</button>
+                <span>${residents.filter(person => person.origin === origin).length}</span>
+              </li>`).join('')}
+            </ul>
+            <h4>Части</h4><ul class="country-list">
+              ${divisions.map(division => `<li><button type="button" class="inline-link" data-action="select-division" data-id="${safe(division.id)}">${safe(division.name)}</button></li>`).join('')}
+            </ul>
+          </section>`;
+        });
+        return `<div class="grid country-grid">${cards.join('')}</div>`;
+      }
+
+      function renderPeople() {
+        const query = peopleQuery.toLocaleLowerCase('ru').trim();
+        const list = state.people.filter(person =>
+          (peopleFilter === 'all' || person.status === peopleFilter) &&
+          (countryFilter === 'all' || personFaction(person) === countryFilter) &&
+          (originFilter === 'all' || person.origin === originFilter) &&
+          [person.name, person.rank, person.role].some(value => String(value || '').toLocaleLowerCase('ru').includes(query))
+        );
+        const person = list.find(item => item.id === selectedPerson) || list[0];
+        const statuses = [
+          ['all', 'Все статусы'], ['active', 'В строю'], ['wounded', 'Ранены'],
+          ['captured', 'В плену'], ['fallen', 'Погибшие'], ['civilian', 'Гражданские']
+        ];
+        const origins = [...new Set(state.people
+          .filter(item => countryFilter === 'all' || personFaction(item) === countryFilter)
+          .map(item => item.origin))];
+        if (originFilter !== 'all' && !origins.includes(originFilter)) origins.push(originFilter);
+        const option = (id, label, selected) =>
+          `<option value="${safe(id)}"${id === selected ? ' selected' : ''}>${safe(label)}</option>`;
+        return `<div class="page-toolbar" style="margin-bottom:12px">
+          <input id="people-search" class="search" type="text" aria-label="Поиск по людям" placeholder="Имя, звание или специальность" value="${safe(peopleQuery)}">
+          <select id="people-country" class="filter-select" aria-label="Страна">
+            ${option('all', 'Все страны', countryFilter)}
+            ${Object.entries(FACTIONS).map(([id, faction]) => option(id, faction.short, countryFilter)).join('')}
+          </select>
+          <select id="people-origin" class="filter-select" aria-label="Происхождение">
+            ${option('all', 'Любое происхождение', originFilter)}
+            ${origins.map(origin => option(origin, origin, originFilter)).join('')}
+          </select>
+          <select id="people-filter" class="filter-select" aria-label="Статус">
+            ${statuses.map(([id, label]) => option(id, label, peopleFilter)).join('')}
+          </select>
+          <span class="tag">Найдено ${list.length}</span>
+        </div>
+        <div class="people-grid">
+          <div class="people-list">
+            ${list.length ? list.map(item => `<button type="button" class="person-row ${item.id === person.id ? 'selected' : ''}" data-action="select-person" data-id="${safe(item.id)}">
+              <span class="avatar">${safe(initials(item.name))}</span>
+              <span><span class="person-name">${safe(item.name)}${item.id === state.playerId ? ' · игрок' : ''}</span><span class="person-meta">${safe(item.rank)} · ${safe(item.role)} · ${safe(factionName(personFaction(item)))}</span></span>
+              <span class="person-status"><span class="status-dot ${safe(statusClass(item.status))}"></span>${safe(statusLabel(item.status))}</span>
+            </button>`).join('') : '<div class="empty">По этому фильтру никого нет.</div>'}
+          </div>
+          ${person ? renderPersonDetail(person) : ''}
+        </div>`;
+      }
+
+      function renderPersonDetail(person) {
+        const division = state.divisions.find(item => item.id === person.divisionId);
+        const biography = state.playerJourney?.personId === person.id ? state.playerJourney.events : null;
+        return `<aside class="panel person-detail">
+          <div class="eyebrow">Личное дело${person.id === state.playerId ? ' · персонаж игрока' : ''}</div>
+          <div class="person-identity"><div class="portrait">${safe(initials(person.name))}</div>
+            <div><h3>${safe(person.name)}</h3><p>${safe(person.rank)} · ${safe(person.role)}</p></div>
+          </div>
+          <div class="fact-grid">
+            <div class="fact"><small>Страна</small><span>${safe(factionName(personFaction(person)))}</span></div>
+            <div class="fact"><small>Происхождение</small><span>${safe(person.origin)}</span></div>
+            <div class="fact"><small>Возраст</small><span>${safe(person.age)}</span></div>
+            <div class="fact"><small>Соединение</small><span>${safe(division?.name || '—')}</span></div>
+            <div class="fact"><small>Подразделение</small><span>${safe(person.regiment || '—')}</span></div>
+            <div class="fact"><small>Черта</small><span>${safe(person.trait)}</span></div>
+            <div class="fact"><small>До службы</small><span>${safe(person.background)}</span></div>
+            <div class="fact"><small>Боёв</small><span>${person.battles}</span></div>
+            <div class="fact"><small>Статус</small><span class="status-pill ${safe(statusClass(person.status))}">${safe(statusLabel(person.status))}</span></div>
+          </div>
+          ${biography?.length ? `<div class="timeline"><h4>Биография от рождения</h4>${renderEventRows(biography.map(event => ({
+            timeLabel: event.age ? `Возраст ${event.age}` : 'Рождение', text: event.text, sub: event.title
+          })))}</div>` : ''}
+          <div class="timeline"><h4>Личный журнал</h4>
+            ${person.history.length ? renderEventRows(person.history) : '<div class="empty">Записей пока нет.</div>'}
+          </div>
+        </aside>`;
+      }
+
+      function localBattleReport(battle, division) {
+        const location = sectorName(state, battle.sectorId);
+        if (!battle.winner) return `На участке «${location}» ни одна из сторон не получила перевеса.`;
+        if (battle.winner === division.faction) return `В бою на участке «${location}» перевес остался за твоей частью.`;
+        return `В бою на участке «${location}» перевес остался за противником.`;
+      }
+
+      function renderPlayerMoment(person, division) {
+        const battle = state.activeBattle;
+        const advance = {id: 'next-day', label: 'Следующий день'};
+        const previous = battle.playerResult?.personId === person.id ? battle.playerResult : null;
+        if (previous && PERSON_OUTCOMES[previous.outcome]) {
+          const order = PERSON_OUTCOMES[previous.outcome];
+          const actions = [advance];
+          if (person.status === 'fallen' && availableSoldiers(state).length) {
+            actions.unshift({id: 'another-soldier', label: 'Продолжить другим бойцом'});
+          }
+          return {...order, text: [order.text, previous.note].filter(Boolean).join(' '), report: localBattleReport(battle, division), actions};
         }
-        save();render();
-      }
-      function renderLifeEvents(events){
-        return '<div class="life-events">'+events.map(e=>'<article class="life-entry"><div class="life-age">'+e.age+' лет</div><span class="life-marker"></span><div><strong>'+safe(e.title)+'</strong><p>'+safe(e.text)+'</p></div></article>').join('')+'</div>';
-      }
-      function renderLife(){
-        const j=state.playerJourney,p=state.people.find(x=>x.id===j.personId);
-        if(!p)return '<div class="empty">Герой не найден.</div>';
-        const milestones=['Рождение','Детство','Выбор пути','Мобилизация','Служба','Первый приказ'];
-        const current=j.done?milestones.length:(!j.started?0:Math.min(5,j.stage+2));
-        const track=milestones.map((name,i)=>'<div class="life-node '+(i<current?'done':i===current?'current':'')+'"><span>'+(i+1)+'</span>'+name+'</div>').join('');
-        const effects=[['Учёба','education'],['Семейные связи','family'],['Связи с домом','roots'],['Самостоятельность','mobility'],['Инициатива','initiative'],['Обязательная служба','obligation'],['Пехотная служба','combat-role'],['Техническая служба · проба','technical-role'],['Передний край','frontline'],['Перевод','transfer']].filter(x=>j.effects[x[1]]).map(x=>'<span class="tag">'+x[0]+'</span>').join('');
-        let decision='';
-        if(!j.started){
-          decision='<div class="eyebrow">До первого решения</div><h3>Прожить детство</h3><p>Рождение и исходные условия уже записаны. Пропусти годы до первой развилки: в детстве решения ещё принимают семья и обстоятельства.</p><button class="button primary" data-action="life-start">Дойти до 12 лет</button>';
-        }else if(j.done){
-          decision='<div class="life-end"><strong>Приказ получен</strong>Ты дошёл до назначения и готов перейти к боевой сцене. Сам бой и действия внутри него пока не моделируются.</div><div class="life-scope">Персонаж уже внесён в мировой реестр и назначен в соединение. Решения записаны в его личном деле.</div><button class="button" style="margin-top:12px" data-action="return-world">Открыть слой мира</button>';
-        }else{
-          const step=LIFE_STEPS[j.stage];
-          decision='<div class="eyebrow">Возраст '+step.age+' лет · решение '+(j.stage+1)+' из '+LIFE_STEPS.length+'</div><h3>'+safe(step.title)+'</h3><p>'+safe(step.prompt)+'</p><div class="life-options">'+step.options.map(o=>'<button class="life-option" data-action="life-choice" data-option="'+safe(o.id)+'"><strong>'+safe(o.label)+'</strong><small>'+safe(o.description)+'</small></button>').join('')+'</div>';
+        if (person.status === 'fallen') {
+          const actions = availableSoldiers(state).length ?
+            [{id: 'another-soldier', label: 'Продолжить другим бойцом'}, advance] : [advance];
+          return {title: 'Твоя служба закончилась', text: 'Ты погиб в бою. Кампания продолжается.', actions};
         }
-        return '<div class="life-hero"><div class="life-profile"><div class="life-face">'+safe(initials(p.name))+'</div><div><div class="eyebrow">'+safe(FACTIONS[j.faction]?.short||j.faction)+' · '+(j.done?'служит':j.started?'возраст '+j.age:'новорождённый')+'</div><h2>'+safe(p.name)+'</h2><p>'+safe(p.origin)+' · семья: '+safe(j.family)+'</p></div></div><p class="life-hero-copy">Это вид игрока: годы жизни идут впереди штабных сводок. Семья и среда задают старт, решения формируют биографию, а назначение выводит героя к кампании.</p><div class="life-track">'+track+'</div></div><div class="life-columns"><section class="panel life-story"><div class="panel-title"><div><div class="eyebrow">Личная хронология</div><h3>Жизнь до войны</h3><p>Автоматические события и решения игрока в одном следе.</p></div><span class="tag">'+j.events.length+' событий</span></div>'+renderLifeEvents(j.events)+'</section><section class="panel life-decision"><div class="panel-title"><div><div class="eyebrow">Текущая развилка</div><h3>Твоя жизнь, твои решения</h3></div><span class="tag">'+(j.done?'завершено':j.started?'активно':'начало')+'</span></div>'+decision+(effects?'<div class="life-effects">'+effects+'</div>':'')+'<div class="life-scope">Тестовая биография сжата до ключевых развилок. В этой версии решения записываются в личное дело; назначение добавляет героя в соединение. Варианты службы — рабочие и не фиксируют канон.</div></section></div>';
+        if (person.status === 'wounded') {
+          return {title: 'Ты в госпитале', text: `Ожидаемое возвращение в часть — день ${person.recoverDay}.`, actions: [advance]};
+        }
+        if (person.status === 'captured') {
+          return {title: 'Ты в плену', text: 'Ты ждёшь обмена пленными. В это время твоя часть остаётся на фронте.', actions: [advance]};
+        }
+        const recovery = person.history[0];
+        if (previous?.outcome === 'skipped') {
+          return {title: 'Ты остался при части', text: 'Подразделение уже вернулось. Поступило донесение о бое.', report: localBattleReport(battle, division), actions: [advance]};
+        }
+        if (currentPlayerOrder()) {
+          const location = sectorName(state, battle.sectorId);
+          const comrade = battle.playerScene?.personId === person.id &&
+            state.people.find(candidate => candidate.id === battle.playerScene.comradeId);
+          if (comrade) {
+            return {
+              title: 'Товарищ отстал',
+              text: `Под конец боя ${comrade.name} отстал от остальных. Твоя группа уже собирается уходить.`,
+              actions: [
+                {id: 'battle-choice', choice: 'help', label: 'Остаться и помочь', hint: 'Товарищу это даст больше шансов вернуться. Твой риск выше.'},
+                {id: 'battle-choice', choice: 'leave', label: 'Уйти со своей группой'}
+              ]
+            };
+          }
+          const text = battle.attackerDivision === division.id ?
+            `Твоё подразделение готовится к наступлению на участке «${location}».` :
+            `Твоё подразделение готовится оборонять участок «${location}».`;
+          return {
+            title: recovery?.type === 'recovery' && recovery.day === state.day ? 'Ты в строю. Получен приказ' : 'Получен приказ',
+            text,
+            actions: [{id: 'enter-battle', label: 'Участвовать в бою'}, {id: 'stay', label: 'Остаться при части'}]
+          };
+        }
+        if (recovery?.type === 'recovery' && recovery.day === state.day) {
+          return {title: 'Ты снова в строю', text: recovery.text, actions: [advance]};
+        }
+        return {
+          title: 'День при части',
+          text: 'Для тебя новых приказов пока нет. День можно провести в расположении части.',
+          actions: [{id: 'next-day', label: 'Провести день при части'}]
+        };
       }
+
+      function renderPlayer() {
+        const person = getPlayer();
+        const division = person && state.divisions.find(item => item.id === person.divisionId);
+        if (!person || !division) {
+          return `<div class="service-page"><section class="service-moment">
+            <div class="service-place">День ${state.day}</div>
+            <h2 id="service-heading" tabindex="-1">Свободных бойцов пока нет</h2>
+            <p class="service-story">Соединения продолжают действовать. Со временем часть раненых и пленных может вернуться в строй.</p>
+            <div class="service-controls"><button type="button" class="button primary" data-action="next-day">Следующий день</button></div>
+          </section></div>`;
+        }
+        const moment = renderPlayerMoment(person, division);
+        const status = statusLabel(person.status);
+        let place = sectorName(state, division.sector);
+        if (person.status === 'wounded') place = 'Госпиталь';
+        if (person.status === 'captured') place = 'В плену';
+        if (person.status === 'fallen') place = 'Конец службы';
+        return `<div class="service-page ${division.faction}">
+          <div class="service-layout">
+            <section class="service-moment">
+              <div class="service-place"><span>День ${state.day}</span><span aria-hidden="true">/</span><span>${safe(place)}</span></div>
+              <h2 id="service-heading" tabindex="-1">${safe(moment.title)}</h2>
+              <p class="service-story">${safe(moment.text)}</p>
+              ${moment.report ? `<dl class="service-result"><dt>Донесение о бое</dt><dd>${safe(moment.report)}</dd></dl>` : ''}
+              <div class="service-controls">${moment.actions.map((action, index) => `<button type="button" class="button ${index === 0 ? 'primary' : ''}" data-action="${action.id}"${action.choice ? ` data-choice="${action.choice}"` : ''}>${safe(action.label)}</button>`).join('')}</div>
+              ${moment.actions[0]?.hint ? `<p class="service-detail">${safe(moment.actions[0].hint)}</p>` : ''}
+            </section>
+            <aside class="panel service-person">
+              <div class="service-identity">
+                <div class="portrait" aria-hidden="true">${safe(initials(person.name))}</div>
+                <div><h3>${safe(person.name)}</h3><p>${safe(person.rank)} · ${safe(person.role)}</p></div>
+              </div>
+              <dl class="service-facts">
+                <div><dt>Соединение</dt><dd>${safe(division.name)}</dd></div>
+                <div><dt>Подразделение</dt><dd>${safe(person.regiment)}</dd></div>
+                <div><dt>Страна</dt><dd>${safe(factionName(division.faction))}</dd></div>
+                <div><dt>Боёв</dt><dd>${person.battles}</dd></div>
+              </dl>
+              <span class="status-pill ${safe(statusClass(person.status))}">${safe(status)}</span>
+              ${person.background ? `<p class="service-detail">${safe(person.background.charAt(0).toUpperCase() + person.background.slice(1))}.</p>` : ''}
+            </aside>
+          </div>
+          <section class="panel service-log">
+            <div class="panel-title"><div><h3>Личный журнал</h3></div></div>
+            ${renderEventRows(person.history.slice(0,6))}
+            ${person.history.length > 6 ? `<details><summary>Более ранние записи</summary>${renderEventRows(person.history.slice(6))}</details>` : ''}
+          </section>
+        </div>`;
+      }
+
       function renderHistory(){const list=state.events.filter(e=>eventFilter==='all'||(eventFilter==='battle'?e.type==='battle':eventFilter==='fate'?e.type==='fate'||e.type==='fallen':e.type==='command'));return`<div class="section-head"><div><h2>Хроника военных действий</h2><p>События кампании и изменения в судьбах именного состава.</p></div><div class="history-tools"><select id="event-filter" class="filter-select"><option value="all" ${eventFilter==='all'?'selected':''}>Все записи</option><option value="battle" ${eventFilter==='battle'?'selected':''}>Бои</option><option value="fate" ${eventFilter==='fate'?'selected':''}>Судьбы людей</option><option value="command" ${eventFilter==='command'?'selected':''}>Приказы</option></select><span class="tag">${list.length} записей</span></div></div><div class="panel history-list">${list.length?renderEventRows(list):'<div class="empty">В хронике пока нет записей.</div>'}</div><div class="scenario-note">Заметка: личные события также находятся в карточке каждого персонажа. Экспорт кампании сохраняет хронику целиком.</div>`}
-      function renderEventRows(list){return`<div class="event-list">${list.map(e=>`<div class="event-row"><div class="event-day">ДЕНЬ ${String(e.day).padStart(2,'0')}</div><span class="event-marker ${eventType(e.type)}"></span><div><div class="event-text">${safe(e.text)}</div>${e.sub?`<div class="event-sub">${safe(e.sub)}</div>`:''}</div></div>`).join('')}</div>`}
-      function toast(text){const el=document.getElementById('toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
-      function exportCampaign(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`ORBAT_${state.id}_day-${state.day}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast('Сохранение кампании экспортировано в JSON.')}
-      function startNew(){if(!confirm('Создать новую кампанию? Текущая запись останется в этом браузере только до перезаписи. Скачайте экспорт, если хотите сохранить её отдельно.'))return;state=createCampaign();selectedDivision=state.divisions[0].id;selectedPerson=null;peopleFilter='all';peopleQuery='';view='campaign';save();render();toast('Новая кампания создана.')}
-      document.querySelector('.sidebar').addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode;view=mode==='player'?'life':'campaign';render();return}const b=e.target.closest('[data-view]');if(!b)return;view=b.dataset.view;mode=view==='life'?'player':'developer';render()});
-      document.getElementById('content').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b){const v=e.target.closest('[data-view]');if(v){view=v.dataset.view;mode=view==='life'?'player':'developer';render()}return}const a=b.dataset.action;if(a==='life-start')startPlayerLife();if(a==='life-choice')chooseLifeOption(b.dataset.option);if(a==='return-world'){mode='developer';view='campaign';render()}if(a==='fight')resolveBattle(true);if(a==='advance')runDays(Number(document.getElementById('run-days').value)||1);if(a==='new-campaign')startNew();if(a==='export')exportCampaign();if(a==='tactic'){state.tactic=b.dataset.tactic;save();render()}if(a==='player-side'){if(state.playerJourney?.started&&state.playerJourney.faction!==b.dataset.side){toast('Сторона героя закреплена в биографии; для смены начни новую кампанию.');return}state.playerFaction=b.dataset.side;if(state.playerJourney&&state.playerJourney.faction!==b.dataset.side){state.people=state.people.filter(p=>p.id!==state.playerJourney.personId);state.playerJourney=createPlayerJourney(state)}save();render()}if(a==='select-division'){selectedDivision=b.dataset.id;state.selectedDivisionId=selectedDivision;save();render()}if(a==='select-person'||a==='open-person'){selectedPerson=b.dataset.id;if(a==='open-person')view='people';render()} });
-      document.querySelector('.top-actions').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;if(b.dataset.action==='advance')runDays(Number(document.getElementById('run-days').value)||1);if(b.dataset.action==='new-campaign')startNew();if(b.dataset.action==='export')exportCampaign()});
-      document.getElementById('content').addEventListener('input',e=>{if(e.target.id==='people-search'){peopleQuery=e.target.value;const pos=e.target.selectionStart;render();const input=document.getElementById('people-search');input.focus();input.setSelectionRange(pos,pos)}});
-      document.getElementById('content').addEventListener('change',e=>{if(e.target.id==='people-filter'){peopleFilter=e.target.value;render()}if(e.target.id==='event-filter'){eventFilter=e.target.value;render()}});
+      function renderEventRows(entries) {
+        return `<div class="event-list">${entries.map(entry => `<div class="event-row">
+          <div class="event-day">${safe(entry.timeLabel || 'День ' + entry.day)}</div>
+          <span class="event-marker ${eventType(entry.type)}" aria-hidden="true"></span>
+          <div><div class="event-text">${safe(entry.text)}</div>${entry.sub ? `<div class="event-sub">${safe(entry.sub)}</div>` : ''}</div>
+        </div>`).join('')}</div>`;
+      }
+
+      function toast(text) {
+        const element = document.getElementById('toast');
+        element.textContent = text;
+        element.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => element.classList.remove('show'), 2500);
+      }
+
+      function exportCampaign() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `ORBAT_${state.id}_day-${state.day}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('Сохранение кампании экспортировано в JSON.');
+      }
+
+      function refreshPlayer() {
+        save();
+        render({focus: true});
+      }
+
+      function showWorld(target) {
+        if (target === 'player' || !Object.hasOwn(VIEWS, target)) return;
+        worldView = target;
+        view = target;
+        render({focus: true});
+      }
+
+      function clearPeopleFilters() {
+        peopleFilter = 'all';
+        countryFilter = 'all';
+        originFilter = 'all';
+        peopleQuery = '';
+      }
+
+      function startNew() {
+        if (!confirm('Начать новую кампанию? Она заменит текущее сохранение в браузере.')) return;
+        state = createCampaign();
+        restorePlayer(state);
+        selectedDivision = state.divisions[0].id;
+        selectedPerson = null;
+        eventFilter = 'all';
+        clearPeopleFilters();
+        view = 'player';
+        worldView = 'campaign';
+        refreshPlayer();
+      }
+
+      document.querySelector('.sidebar').addEventListener('click', event => {
+        const modeButton = event.target.closest('[data-mode]');
+        if (modeButton?.dataset.mode === 'player') {
+          view = 'player';
+          render({focus: true});
+        } else if (modeButton?.dataset.mode === 'world') {
+          showWorld(worldView);
+        } else {
+          const target = event.target.closest('[data-view]')?.dataset.view;
+          if (target) showWorld(target);
+        }
+      });
+
+      const content = document.getElementById('content');
+      content.addEventListener('click', event => {
+        const link = event.target.closest('[data-view]');
+        if (link) {
+          showWorld(link.dataset.view);
+          return;
+        }
+        const button = event.target.closest('[data-action]');
+        if (!button) return;
+        const {action, id, choice, country, origin} = button.dataset;
+        if (view === 'player') {
+          switch (action) {
+            case 'enter-battle': enterBattle(); break;
+            case 'battle-choice': finishBattle(choice); break;
+            case 'stay': stayWithUnit(); break;
+            case 'next-day': nextPlayerDay(); break;
+            case 'another-soldier': takeAnotherSoldier(); break;
+          }
+          return;
+        }
+        switch (action) {
+          case 'select-division':
+            selectedDivision = id;
+            showWorld('forces');
+            break;
+          case 'country-people':
+            clearPeopleFilters();
+            countryFilter = country;
+            originFilter = origin || 'all';
+            selectedPerson = null;
+            showWorld('people');
+            break;
+          case 'open-person':
+            clearPeopleFilters();
+            selectedPerson = id;
+            showWorld('people');
+            break;
+          case 'select-person':
+            selectedPerson = id;
+            render();
+            Array.from(content.querySelectorAll('.person-row')).find(row => row.dataset.id === id)?.focus({preventScroll: true});
+            break;
+        }
+      });
+
+      document.getElementById('player-actions').addEventListener('click', event => {
+        if (view === 'player' && event.target.closest('[data-action="new-campaign"]')) startNew();
+      });
+      document.getElementById('world-actions').addEventListener('click', event => {
+        if (view !== 'player' && event.target.closest('[data-action="export"]')) exportCampaign();
+      });
+      content.addEventListener('input', event => {
+        if (event.target.id !== 'people-search') return;
+        const {value, selectionStart, selectionEnd} = event.target;
+        peopleQuery = value;
+        render();
+        const field = document.getElementById('people-search');
+        field.focus();
+        field.setSelectionRange(selectionStart, selectionEnd);
+      });
+      content.addEventListener('change', event => {
+        const {id, value} = event.target;
+        if (id === 'people-filter') peopleFilter = value;
+        if (id === 'people-country') {
+          countryFilter = value;
+          originFilter = 'all';
+        }
+        if (id === 'people-origin') originFilter = value;
+        if (id === 'event-filter') eventFilter = value;
+        render();
+        document.getElementById(id)?.focus();
+      });
+
+      save();
       render();
     })();
   </script>
