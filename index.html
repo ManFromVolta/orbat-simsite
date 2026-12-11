@@ -84,6 +84,19 @@
     .civilian-controls .service-detail{margin:6px 0 0}
     details.service-log summary{margin:0;font-size:14px}
     @media(max-width:520px){.character-fields{grid-template-columns:1fr}.civilian-controls>div{flex:1 1 100%}.civilian-controls .button{width:100%;text-align:left}}
+
+    .calendar{margin:5px 0 0;color:#aeb7a7;font-size:.85rem}
+    .calendar time{font-variant-numeric:tabular-nums;color:#e8d498}
+    .service-place{font-size:.875rem}
+    .service-story{font-size:1rem}
+    .moment-actions>div{display:grid;align-content:start;gap:6px;flex:0 1 250px}
+    .moment-actions .button{min-height:46px;font-size:.9rem;text-align:left}
+    .moment-actions span{color:#aeb7a7;font-size:.8rem}
+    .event-list .event-row{grid-template-columns:74px 10px minmax(0,1fr)}
+    .event-day time{font-size:.67rem;white-space:nowrap}
+    .event-marker.politics{background:#a6a3bd}
+    .status-pill.demobilized,.status-pill.reserve{color:#d3c99c;border-color:#68603d}
+    @media (max-width:520px){.moment-actions>div{flex:1 1 100%}}
   </style>
 </head>
 <body>
@@ -109,6 +122,7 @@
           <p class="kicker" id="view-kicker">Личное дело</p>
           <h1 id="view-title" tabindex="-1">На службе</h1>
           <p class="subtitle" id="view-subtitle"></p>
+          <p class="calendar" id="campaign-calendar"><time id="campaign-date"></time><span id="campaign-phase"></span></p>
         </div>
         <div class="top-actions player-actions" id="player-actions">
           <button type="button" class="button ghost" data-action="new-campaign">Новая кампания</button>
@@ -187,11 +201,42 @@
         ]
       };
       const PLAYABLE_COUNTRIES = ['steppe', 'republic'];
-      const LIFE_AGES = {birth: 0, childhood: 12, livelihood: 16, mobilization: 19, assignment: 19};
+      // Dates belong to the Central Plateau scenario and do not depend on the host clock.
+      const STORY_DATES = {
+        birth: '1899-06-15',
+        childhood: '1911-09-04',
+        youth: '1913-09-01',
+        livelihood: '1915-06-21',
+        adulthood: '1917-08-12',
+        crisis: '1918-10-14',
+        incident: '1918-11-01',
+        war: '1918-11-18'
+      };
       const CIVILIAN_TRADES = {
-        workshop: {role: 'ученик механика', armyRole: 'механик', background: 'До службы учился ремонту в мастерской.'},
-        station: {role: 'работник станции', armyRole: 'водитель', background: 'До службы работал на станции и научился водить грузовик.'},
-        home: {role: 'работает с семьёй', background: 'До службы работал вместе с семьёй.'}
+        workshop: {
+          label: 'Взяться за ремонт в мастерской', role: 'ученик механика', armyRole: 'механик',
+          serviceLabel: 'Пойти в часть механиком', regiment: 1, savings: 1,
+          background: 'До службы учился ремонту в мастерской.', hint: 'Получишь ремесло и немного накоплений.'
+        },
+        station: {
+          label: 'Устроиться на станцию', role: 'работник станции', armyRole: 'водитель',
+          serviceLabel: 'Пойти в часть водителем', regiment: 1, savings: 2,
+          background: 'До войны работал на станции и научился водить грузовик.', hint: 'Обучишься вождению и сможешь откладывать деньги.'
+        },
+        home: {
+          label: 'Работать вместе с семьёй', role: 'работает с семьёй', ties: 2,
+          background: 'До войны работал вместе с семьёй.', hint: 'Близкие смогут рассчитывать на тебя, а ты — на них.'
+        },
+        post: {
+          label: 'Стать работником почты', role: 'работник почты', armyRole: 'связист',
+          serviceLabel: 'Пойти в часть связистом', regiment: 0, savings: 1, ties: 1,
+          background: 'До службы работал на почте.', hint: 'Работа даст заработок и знакомства.'
+        },
+        clinic: {
+          label: 'Учиться у фельдшера', role: 'помощник фельдшера', armyRole: 'санитар',
+          serviceLabel: 'Пойти в часть санитаром', regiment: 0, ties: 1,
+          background: 'До войны помогал фельдшеру.', hint: 'Освоишь профессию и сможешь проситься в санитары.'
+        }
       };
       const RANKS=['рядовой','ефрейтор','младший сержант','сержант','старший сержант','лейтенант','старший лейтенант','капитан','майор','подполковник','полковник'];
       const TRAITS=['спокойный под огнём','упрямый','наблюдательный','бережливый','порывистый','молчаливый','дисциплинированный','суеверный','надёжный товарищ','склонен к риску','терпеливый','резкий на язык'];
@@ -204,6 +249,308 @@
         people: { title: 'Все люди', kicker: 'Мир', sub: 'Именной реестр кампании.' },
         history: { title: 'Хроника кампании', kicker: 'Мир', sub: 'Приказы, бои и судьбы людей по дням.' }
       };
+      const BATTLE_SCENES = {
+        lostKit: {
+          title: 'Кто-то ищет сумку',
+          text: 'Когда люди снова собрались, оказалось, что один из бойцов потерял всё, что нёс. В сумке были его документы и письма.',
+          choices: [
+            {id: 'search', label: 'Помочь поискать', risk: .09, fatigue: 1, trust: 1, journal: 'Задержался, чтобы помочь с потерянными вещами.'},
+            {id: 'report', label: 'Сообщить старшему', merit: .05, journal: 'Сообщил о пропаже старшему.'},
+            {id: 'continue', label: 'Продолжить вместе с частью', journal: 'Ушёл вместе с частью.'}
+          ]
+        },
+        doubt: {
+          title: 'Кто-то хочет отстать',
+          text: 'Один из бойцов говорит, что больше не может идти. Другие сомневаются, стоит ли поднимать шум.',
+          choices: [
+            {id: 'stay', label: 'Выслушать его', risk: .09, fatigue: 1, trust: 1, journal: 'Выслушал бойца, который больше не мог идти.'},
+            {id: 'call', label: 'Позвать старшего', merit: .07, journal: 'Попросил старшего поговорить с выбившимся из сил бойцом.'},
+            {id: 'keep-going', label: 'Держаться группы', journal: 'Продолжил идти с остальными.'}
+          ]
+        },
+        fieldCare: {
+          title: 'Позвали санитара',
+          text: 'Несколько человек зовут тебя одновременно. До одного из них уже добрался другой санитар.',
+          choices: [
+            {id: 'help', label: 'Помочь тому, кто остался один', risk: .12, aid: .24, fatigue: 1, trust: 1, journal: 'Откликнулся на просьбу о помощи.'},
+            {id: 'coordinate', label: 'Уточнить, кому ещё нужна помощь', merit: .09, trust: 1, journal: 'Разобрался, кому ещё требовалась помощь.'},
+            {id: 'escort', label: 'Отойти вместе с остальными', journal: 'Отошёл с группой.'}
+          ]
+        },
+        machine: {
+          title: 'Машина остановилась',
+          text: 'У машины посреди суматохи заглох двигатель. Из кузова зовут на помощь. Старший уже велел всем вернуться.',
+          choices: [
+            {id: 'check', label: 'Задержаться у машины', risk: .17, fatigue: 1, merit: .05, journal: 'Задержался у остановившейся машины.'},
+            {id: 'people', label: 'Помочь людям выбраться', aid: .29, risk: .1, trust: 1, journal: 'Помог людям покинуть остановившуюся машину.'},
+            {id: 'leave', label: 'Выполнить приказ вернуться', journal: 'Вернулся вместе с частью.'}
+          ]
+        },
+        dispatch: {
+          title: 'Ответа нет',
+          text: 'От тех, кто обычно отвечает сразу, уже давно нет вестей. Новый приказ тебя ещё не нашёл.',
+          choices: [
+            {id: 'confirm', label: 'Ещё раз запросить ответ', fatigue: 1, merit: .09, journal: 'Попытался получить подтверждение.'},
+            {id: 'tell', label: 'Сообщить, что ответа нет', trust: 1, journal: 'Передал, что связь с другими потеряна.'},
+            {id: 'wait', label: 'Дождаться распоряжения', fatigue: -1, journal: 'Дождался распоряжения старшего.'}
+          ]
+        },
+        exhausted: {
+          title: 'Сил почти не осталось',
+          text: 'Шум вокруг стих на несколько минут. Ты замечаешь, что тебе всё труднее удерживать внимание.',
+          choices: [
+            {id: 'rest', label: 'Сесть и перевести дух', fatigue: -3, journal: 'Передохнул, пока вокруг стало тихо.'},
+            {id: 'ask', label: 'Попросить товарища остаться рядом', fatigue: -1, trust: 1, journal: 'Попросил товарища побыть рядом.'},
+            {id: 'push', label: 'Не останавливаться', risk: .105, merit: .08, journal: 'Продолжил идти, несмотря на усталость.'}
+          ]
+        },
+        whatToSay: {
+          title: 'О чём рассказать',
+          text: 'После переклички продолжают спорить о том, кто помог людям вернуться. Один из бойцов просит не упоминать его имени.',
+          choices: [
+            {id: 'name', label: 'Рассказать, кто помогал', merit: .08, journal: 'На разборе назвал тех, кто помог остальным.'},
+            {id: 'respect', label: 'Уважить просьбу товарища', trust: 2, journal: 'На разборе не выдал товарища, который просил не упоминать его.'},
+            {id: 'quiet', label: 'Воздержаться от разговора', fatigue: -1, journal: 'Не стал участвовать в споре после переклички.'}
+          ]
+        },
+        shelter: {
+          title: 'Все ищут укрытие',
+          text: 'После первых разрывов строй рассыпался. Рядом видны край окопа и свежая воронка. Несколько человек остановились в растерянности.',
+          choices: [
+            {id: 'trench', label: 'Затаиться в окопе', fatigue: 1, journal: 'Переждал первые разрывы в окопе.'},
+            {id: 'crater', label: 'Спрятаться в воронке', risk: .1, fatigue: -1, followUp: 'lostGroup', journal: 'Укрылся в воронке и на время потерял группу.'},
+            {id: 'gather', label: 'Позвать своих', risk: .12, trust: 1, journal: 'Пытался собрать растерявшихся бойцов.'}
+          ]
+        },
+        noise: {
+          title: 'В шуме потерялись голоса',
+          text: 'Группа рядом приняла чужой окрик за приказ. Сердце колотится. Несколько человек ждут твоей реакции.',
+          choices: [
+            {id: 'wait-word', label: 'Дождаться знакомого голоса', fatigue: 1, journal: 'Дождался подтверждения от своих.'},
+            {id: 'find-others', label: 'Окликнуть свою группу', risk: .1, trust: 1, journal: 'Окликнул своих среди шума.'},
+            {id: 'hold', label: 'Остаться там, где оказался', risk: .07, journal: 'На время отстал от своей группы.'}
+          ]
+        },
+        crossing: {
+          title: 'Дым у переправы',
+          text: 'Дым заслонил подход к мосту. Видно, что часть людей потеряла из виду своих.',
+          choices: [
+            {id: 'stay-close', label: 'Держаться своих', journal: 'Держался рядом со своей группой у переправы.'},
+            {id: 'call-back', label: 'Окликнуть потерявшихся', fatigue: 1, trust: 1, risk: .1, journal: 'Окликнул потерявшихся у переправы.'},
+            {id: 'stop', label: 'Переждать на месте', risk: .08, fatigue: -1, journal: 'Переждал, пока дым разойдётся.'}
+          ]
+        },
+        lostGroup: {
+          title: 'Своих больше не видно',
+          text: 'Ты выбрался из воронки. На месте, где осталась твоя группа, никого нет. Из дыма вышел незнакомый боец из соседнего подразделения.',
+          choices: [
+            {id: 'ask', label: 'Расспросить его о своих', trust: 1, journal: 'Расспросил незнакомого бойца и нашёл свою часть.'},
+            {id: 'together', label: 'Вернуться к своим вместе', fatigue: 1, trust: 2, journal: 'Вернулся к своим вместе с бойцом из соседнего подразделения.'},
+            {id: 'alone', label: 'Искать свою часть самостоятельно', risk: .12, journal: 'После разрывов самостоятельно разыскал своих.'}
+          ]
+        },
+        brokenLine: {
+          title: 'Группа разошлась',
+          text: 'После неожиданной паузы рядом остались только несколько бойцов. Никто толком не знает, где остальные.',
+          choices: [
+            {id: 'find-unit', label: 'Пойти на поиски своих', fatigue: 1, risk: .1, trust: 1, journal: 'Отправился искать свою группу.'},
+            {id: 'wait-unit', label: 'Дождаться остальных', journal: 'Дождался, пока люди снова соберутся.'},
+            {id: 'stay-small', label: 'Остаться с теми, кто рядом', trust: 1, journal: 'Остался вместе с бойцами, которые оказались рядом.'}
+          ]
+        },
+        halt: {
+          title: 'Вынужденная остановка',
+          text: 'Продвижение остановилось. Кто-то злится, кто-то сидит молча. Свежих распоряжений пока нет.',
+          choices: [
+            {id: 'check-others', label: 'Узнать, кто из своих остался', trust: 1, fatigue: 1, journal: 'Проверил, кто остался рядом.'},
+            {id: 'catch-breath', label: 'Перевести дух', fatigue: -1, journal: 'Воспользовался паузой, чтобы прийти в себя.'},
+            {id: 'listen', label: 'Остаться рядом с командиром', merit: .05, journal: 'Остался рядом с командиром, пока ждали распоряжений.'}
+          ]
+        },
+        grenade: {
+          title: 'Крик возле укрытия',
+          text: 'Кто-то крикнул: «Граната!» Несколько человек рядом замешкались.',
+          choices: [
+            {id: 'cover', label: 'Спрятаться', journal: 'Инстинктивно спрятался.'},
+            {id: 'warn', label: 'Крикнуть остальным', trust: 1, aid: .24, journal: 'Успел предупредить остальных.'},
+            {id: 'shield', label: 'Прикрыть товарища собой', endsEpisode: true, risk: .28, aid: .65, trust: 2, merit: .09, journal: 'Рискнул собой ради товарища.'}
+          ]
+        },
+        straggler: {
+          title: 'Товарищ отстал',
+          text: '{comrade} отстал от группы. До остальных уже не докричаться.',
+          choices: [
+            {id: 'help', label: 'Остаться и помочь', risk: .24, aid: .55, fatigue: 1, trust: 2, journal: 'Задержался, чтобы помочь отставшему товарищу.'},
+            {id: 'leave', label: 'Вернуться вместе с группой', journal: 'Ушёл с группой, когда товарищ отстал.'},
+            {id: 'call', label: 'Позвать на помощь', aid: .22, trust: 1, journal: 'Позвал других помочь отставшему бойцу.'}
+          ]
+        },
+        stretcher: {
+          title: 'Нужны ещё одни руки',
+          text: 'Санитар просит помочь бойцу по имени {comrade}. Те, кто шёл рядом, уже далеко.',
+          choices: [
+            {id: 'carry', label: 'Помочь санитару', fatigue: 2, risk: .17, aid: .55, trust: 2, journal: 'Помог санитару с раненым.'},
+            {id: 'call-help', label: 'Найти помощника', aid: .33, trust: 1, journal: 'Позвал помощника для санитара.'},
+            {id: 'return', label: 'Вернуться к своим', journal: 'Вернулся к своей группе.'}
+          ]
+        },
+        panic: {
+          title: 'Человек рядом замер',
+          text: '{comrade} не реагирует на окрики. Группа уже собирается уходить.',
+          choices: [
+            {id: 'reassure', label: 'Остаться рядом и заговорить', aid: .36, fatigue: 1, trust: 1, risk: .12, journal: 'Остался рядом с товарищем, пока тот приходил в себя.'},
+            {id: 'find-help', label: 'Позвать знакомого ему бойца', aid: .3, trust: 1, journal: 'Позвал человека, которому товарищ доверял.'},
+            {id: 'move-on', label: 'Уйти вместе с группой', journal: 'Вернулся к своим вместе с группой.'}
+          ]
+        },
+        messenger: {
+          title: 'В штаб ждут донесение',
+          text: 'С тобой разговаривают одновременно два человека. Один просит передать, что видел. Другой настаивает, что он всё понял сам.',
+          choices: [
+            {id: 'witness', label: 'Рассказать только то, что видел', trust: 1, merit: .05, journal: 'В донесении указал, что видел сам.'},
+            {id: 'compare', label: 'Сверить рассказы', fatigue: 1, merit: .11, journal: 'Сверил показания перед докладом.'},
+            {id: 'delegate', label: 'Пусть докладывает старший', fatigue: -1, journal: 'Передал право докладывать старшему.'}
+          ]
+        },
+        withdrawal: {
+          title: 'Последних ждут у своих',
+          text: 'Пришло распоряжение вернуться. Кто-то предлагает оставить вещи, кто-то спорит и пытается всё собрать.',
+          choices: [
+            {id: 'leave-kit', label: 'Уйти с тем, что на себе', fatigue: -1, journal: 'Вернулся с тем, что смог унести сразу.'},
+            {id: 'account', label: 'Помочь проверить, все ли на месте', trust: 1, risk: .14, journal: 'Помог проверить, все ли добрались до своих.'},
+            {id: 'possessions', label: 'Забрать вещи товарищей', fatigue: 2, trust: 1, journal: 'Забрал вещи, которые товарищи не смогли унести.'}
+          ]
+        },
+        quietEnd: {
+          title: 'Неожиданно стало тихо',
+          text: 'Никто не говорит, что бой закончился, но рядом наконец слышно обычные голоса.',
+          choices: [
+            {id: 'roll-call', label: 'Пересчитать тех, кто рядом', trust: 1, merit: .06, journal: 'Принял участие в перекличке.'},
+            {id: 'sit', label: 'Сесть рядом с остальными', fatigue: -1, journal: 'Немного отдохнул рядом с уцелевшими.'}
+          ]
+        }
+      };
+
+      const DUTY_SCENES = [
+        {
+          title: 'Письмо из дома',
+          text: 'Почта наконец добралась до части. Перед отправкой следующей сумки есть немного времени.',
+          choices: [
+            {id: 'letter', label: 'Ответить родным', ties: 1, journal: 'Отправил письмо домой.'},
+            {id: 'share-news', label: 'Посидеть с теми, кто ждёт вестей', trust: 1, journal: 'Провёл время с товарищами, которые ждали писем.'},
+            {id: 'sleep', label: 'Выспаться до дежурства', fatigue: -2, journal: 'Выспался перед дежурством.'}
+          ]
+        },
+        {
+          title: 'Всё промокло',
+          text: 'Плохая погода застала часть врасплох. Дежурный просит помочь привести вещи в порядок.',
+          choices: [
+            {id: 'sort', label: 'Помочь с общими вещами', trust: 1, fatigue: 1, journal: 'Помог привести общие вещи в порядок.'},
+            {id: 'personal', label: 'Привести в порядок свои вещи', fatigue: -1, journal: 'Привёл в порядок своё имущество.'}
+          ]
+        },
+        {
+          title: 'Новое пополнение',
+          text: 'В часть прибыли незнакомые люди. Один из новичков не знает, где искать своё подразделение.',
+          choices: [
+            {id: 'show', label: 'Помочь новичкам освоиться', trust: 2, fatigue: 1, journal: 'Показал новичкам, где расположилась их часть.'},
+            {id: 'rest', label: 'Передохнуть после наряда', fatigue: -2, journal: 'Передохнул после наряда.'}
+          ]
+        },
+        {
+          title: 'Усталый сменщик',
+          text: 'Твой товарищ едва стоит на ногах и спрашивает, сможешь ли подменить его на дежурстве.',
+          choices: [
+            {id: 'cover-duty', label: 'Подменить товарища', trust: 2, fatigue: 2, journal: 'Подменил уставшего товарища.'},
+            {id: 'rest', label: 'Оставить дежурство по расписанию', fatigue: -1, journal: 'Отдохнул перед своей сменой.'}
+          ]
+        },
+        {
+          title: 'Слухи о доме',
+          text: 'В разговоре упомянули твою область. Сведения у всех разные.',
+          choices: [
+            {id: 'write', label: 'Написать домой и узнать новости', ties: 1, journal: 'Написал домой, чтобы узнать, как обстоят дела.'},
+            {id: 'listen', label: 'Послушать сослуживцев', trust: 1, journal: 'Поговорил с сослуживцами о том, что происходит дома.'},
+            {id: 'rest', label: 'Уйти отдыхать', fatigue: -2, journal: 'Ушёл отдыхать после службы.'}
+          ]
+        },
+        {
+          title: 'Прибыло снабжение',
+          text: 'В часть привезли ящики с имуществом. Дежурный зовёт добровольцев, чтобы закончить до темноты.',
+          choices: [
+            {id: 'unload', label: 'Помочь с разгрузкой', trust: 2, fatigue: 2, journal: 'Помог принять прибывшее имущество.'},
+            {id: 'rest', label: 'Использовать своё время для отдыха', fatigue: -2, journal: 'Отдохнул перед следующей сменой.'}
+          ]
+        },
+        {
+          title: 'Разговор с санитаром',
+          text: 'В расположении разбирают, кого направят в госпиталь. Санитар просит помочь записать сведения о раненых.',
+          choices: [
+            {id: 'help-list', label: 'Помочь с записями', trust: 1, fatigue: 1, journal: 'Помог санитару заполнить записи о раненых.'},
+            {id: 'visit', label: 'Навестить знакомых', trust: 1, journal: 'Навестил знакомых в перевязочной.'},
+            {id: 'rest', label: 'Лечь пораньше', fatigue: -2, journal: 'Лёг спать пораньше.'}
+          ]
+        },
+        {
+          title: 'Вечер в расположении',
+          text: 'Товарищи нашли старую колоду карт. У многих завтра ранний подъём.',
+          choices: [
+            {id: 'cards', label: 'Посидеть со своими', trust: 1, fatigue: 1, journal: 'Провёл вечер за картами с сослуживцами.'},
+            {id: 'rest', label: 'Выспаться', fatigue: -2, journal: 'Хорошо выспался.'}
+          ]
+        }
+      ];
+
+
+      const LULL_SCENES = [
+        {
+          title: 'Освободилось утро',
+          text: 'После отмены наряда у тебя впервые за несколько дней свободное утро. У соседей по палатке ещё полно работы.',
+          choices: [
+            {id: 'sleep', label: 'Отоспаться', fatigue: -3, journal: 'Отоспался в первый свободный день.'},
+            {id: 'help', label: 'Помочь соседям закончить работу', trust: 2, journal: 'Помог соседям по палатке.'},
+            {id: 'letter', label: 'Написать домой', ties: 1, fatigue: -1, journal: 'Воспользовался свободным утром, чтобы написать домой.'}
+          ]
+        },
+        {
+          title: 'Вспоминают тех, кто выбыл',
+          text: 'В затишье сослуживцы разбирают оставленные вещи. Кто-то собирает адреса, чтобы отправить их родным.',
+          choices: [
+            {id: 'sort', label: 'Помочь разобраться с вещами', trust: 2, journal: 'Помог собрать вещи выбывших сослуживцев.'},
+            {id: 'write', label: 'Помочь написать родным', trust: 1, ties: 1, journal: 'Помог написать семьям сослуживцев.'},
+            {id: 'rest', label: 'Побыть одному', fatigue: -2, journal: 'Провёл часть дня в одиночестве.'}
+          ]
+        },
+        {
+          title: 'Горячий обед',
+          text: 'Почта задержалась, зато с кухни принесли горячую еду. Товарищи собрались за одним столом.',
+          choices: [
+            {id: 'table', label: 'Поесть вместе со всеми', trust: 1, fatigue: -1, journal: 'Поел вместе с сослуживцами.'},
+            {id: 'check', label: 'Узнать, когда придут письма', ties: 1, journal: 'Разузнал, когда ждать писем.'}
+          ]
+        }
+      ];
+      const TALKS_SCENES = [
+        {
+          title: 'Ждут вестей с переговоров',
+          text: 'Уже долго тихо. Люди спорят, получат ли они скоро документы на возвращение домой.',
+          choices: [
+            {id: 'home', label: 'Написать о скором возвращении', ties: 1, journal: 'Написал родным о надежде вернуться.'},
+            {id: 'promise', label: 'Обменяться адресами с сослуживцами', trust: 2, journal: 'Обменялся адресами с сослуживцами.'},
+            {id: 'quiet', label: 'Подождать официальных вестей', fatigue: -2, journal: 'Провёл день в ожидании вестей о переговорах.'}
+          ]
+        },
+        {
+          title: 'Имена для обмена',
+          text: 'В штабе уточняют имена пропавших. Родные некоторых людей всё ещё считают, что они вернутся с частью.',
+          choices: [
+            {id: 'help', label: 'Помочь сверить списки', trust: 1, journal: 'Помог уточнить имена пропавших перед обменом.'},
+            {id: 'home', label: 'Узнать, кому ещё надо написать', ties: 1, journal: 'Узнал, чьи родные ещё ждут вестей.'},
+            {id: 'quiet', label: 'Отдохнуть перед следующей сменой', fatigue: -2, journal: 'Отдохнул после смены.'}
+          ]
+        }
+      ];
+
       const PERSON_OUTCOMES = {
         returned: { title: 'Ты вернулся в часть', text: 'Ты пережил бой и вернулся без ранения.' },
         promoted: { title: 'Ты вернулся с повышением', text: 'После боя командование присвоило тебе новое звание.' },
@@ -244,15 +591,15 @@
         const available = availableSoldiers(s);
         const fieldPersonnel = available.filter(person => person.regiment !== 'штаб дивизии');
         const pool = fieldPersonnel.length ? fieldPersonnel : available;
-        const nearby = s.activeBattle.resolved ? [] : pool.filter(person => isInBattle(person, s.activeBattle));
+        const nearby = s.activeBattle && !s.activeBattle.resolved ? pool.filter(person => isInBattle(person, s.activeBattle)) : [];
         return pick(nearby.length ? nearby : pool);
       }
 
       function restorePlayer(s) {
         const isAssigned = person => s.divisions.some(division => division.id === person.divisionId);
         const player = s.people.find(person => person.id === s.playerId);
-        if (player && (isAssigned(player) || (player.status === 'civilian' && player.life))) return;
-        if (s.day === 0) return;
+        if (player && (isAssigned(player) || player.status === 'demobilized' || (player.status === 'civilian' && player.life))) return;
+        if (s.day === 0 || s.phase === 'armistice') return;
         // Keep an assigned character from saves made before the service screen.
         const previous = s.playerJourney?.done && s.people.find(person =>
           person.id === s.playerJourney.personId && isAssigned(person));
@@ -339,6 +686,7 @@
           peopleId,
           origin: people.name,
           birthRegion: people.region,
+          birthDate: campaign.date,
           age: 0,
           rank: 'гражданский',
           role: 'новорождённый',
@@ -349,17 +697,80 @@
           history: [],
           life: {stage: 'birth', decisions: {}, events: []}
         };
-        recordLife(hero, 'Рождение', `Место рождения — ${hero.birthRegion}. Происхождение — ${hero.origin}.`);
+        const household = startingHousehold(hero);
+        recordLife(hero, 'Рождение', `Место рождения — ${hero.birthRegion}. ${household}`, campaign.date);
         campaign.people.push(hero);
         campaign.playerId = hero.id;
         acceptCampaign(campaign);
       }
 
+      function campaignDate(day) {
+        return addCalendarDays(STORY_DATES.war, day - 1);
+      }
+
+      function addCalendarDays(date, days) {
+        const result = new Date(date + 'T00:00:00Z');
+        result.setUTCDate(result.getUTCDate() + days);
+        return result.toISOString().slice(0, 10);
+      }
+
+      function displayDate(date) {
+        return date ? date.split('-').reverse().join('.') : '';
+      }
+
+      function setCampaignDate(campaign, date) {
+        campaign.date = date;
+        for (const person of campaign.people) {
+          if (!person.birthDate || person.status === 'fallen') continue;
+          let age = Number(date.slice(0, 4)) - Number(person.birthDate.slice(0, 4));
+          if (date.slice(5) < person.birthDate.slice(5)) age--;
+          person.age = Math.max(0, age);
+        }
+      }
+
+      function makeWar(day = 1, nextSector = 1) {
+        return {
+          period: 'fighting',
+          changeDay: day + between(4, 6),
+          nextFight: day,
+          nextSector,
+          reviewDay: Math.max(between(36, 49), day + 6),
+          exhaustion: {steppe: 0, republic: 0},
+          controlStreak: null,
+          talks: null
+        };
+      }
+
+      function beginCrisis(campaign) {
+        if (campaign.phase !== 'peace') return;
+        campaign.phase = 'crisis';
+        setCampaignDate(campaign, STORY_DATES.crisis);
+        addEvent(campaign, 'Автократия приостановила совместный надзор за Южной переправой. Республика требует восстановить транзит грузов.', 'politics');
+      }
+
+      function reportIncident(campaign) {
+        if (campaign.date >= STORY_DATES.incident) return;
+        setCampaignDate(campaign, STORY_DATES.incident);
+        addEvent(campaign, 'Двое железнодорожников погибли во время пограничного инцидента у переправы. Движение через мост закрыто.', 'politics');
+      }
+
       function beginWar(campaign) {
-        if (campaign.day > 0) return;
+        if (campaign.phase === 'war' || campaign.phase === 'armistice') return;
+        beginCrisis(campaign);
+        reportIncident(campaign);
+        campaign.phase = 'war';
         campaign.day = 1;
-        addEvent(campaign, 'Автократия и Республика вступили в войну. Началась мобилизация.', 'command');
-        scheduleBattle(campaign);
+        campaign.war = makeWar();
+        setCampaignDate(campaign, campaignDate(1));
+        addEvent(campaign, 'Срок переговоров истёк. Автократия объявила мобилизацию после отказа Республики признать её надзор за переправой.', 'politics');
+        addEvent(campaign, 'Республика ответила мобилизацией. Её цель — возобновить транзит на прежних условиях.', 'politics');
+        for (const person of campaign.people) {
+          if (person.status !== 'reserve') continue;
+          person.status = 'active';
+          person.joinedDay = 1;
+          record(person, 1, `Мобилизован в часть: ${divisionName(campaign, person.divisionId)}.`, 'command', person.regiment);
+        }
+        scheduleWarDay(campaign);
       }
 
       function startAsSoldier() {
@@ -371,66 +782,146 @@
         acceptCampaign(campaign);
       }
 
-      function recordLife(person, title, text, day = null) {
-        person.life.events.unshift({age: person.age, title, text, day});
+      function birthForCampaign() {
+        return addCalendarDays(STORY_DATES.birth, between(-60, 60));
       }
 
-      function changeLifeStage(person, stage) {
-        person.life.stage = stage;
-        person.age = LIFE_AGES[stage];
+      function startingHousehold(person) {
+        const home = pick([
+          {description: 'Родные жили сезонными заработками. К зиме обычно оставалось совсем немного.', savings: 0, ties: 2},
+          {description: 'У семьи было своё хозяйство. Работы хватало всем, зато дома всегда находились лишние руки.', savings: 0, ties: 3},
+          {description: 'В семье было ремесло и понемногу откладывали на будущее.', savings: 1, ties: 1},
+          {description: 'Родные жили при станции и привыкли иметь дело с приезжими.', savings: 1, ties: 2}
+        ]);
+        person.civilian = {...civilianProfile(person), ...home};
+        return home.description;
+      }
+
+      function civilianProfile(person) {
+        return {residence: person.birthRegion || 'Родной край', savings: 0, ties: 1};
+      }
+
+      function changeCivilianResources(person, changes) {
+        const life = person.civilian;
+        life.savings = Math.max(0, life.savings + (changes.savings || 0));
+        life.ties = clamp(life.ties + (changes.ties || 0), 0, 8);
+        if (changes.residence) life.residence = changes.residence;
+      }
+
+      function recordLife(person, title, text, date = state.date) {
+        person.life.events.unshift({age: person.age, title, text, date});
       }
 
       function civilianMoment(person) {
-        const {stage, decisions} = person.life;
+        const stage = person.life.stage;
+        const {decisions} = person.life;
+        const resources = person.civilian;
+        const trade = CIVILIAN_TRADES[decisions.livelihood];
         switch (stage) {
           case 'birth':
             return {
-              title: 'Рождение',
+              title: 'Твой первый день',
+              text: person.civilian.description,
               actions: [{id: 'grow', label: 'Перейти к детству'}]
             };
           case 'childhood':
             return {
-              title: 'Школа или дом',
-              text: 'Семье нужны руки, а учитель предлагает тебе остаться в школе ещё на несколько лет.',
+              title: 'К осени нужна помощь дома',
+              text: 'Учитель зовёт тебя в старший класс. Родным нужны руки. Сосед готов взять тебя в подмастерья.',
               actions: [
-                {id: 'school', label: 'Продолжить учиться', hint: 'Грамота пригодится, если захочешь попасть в мастерскую.'},
-                {id: 'family', label: 'Помогать семье'}
+                {id: 'school', label: 'Остаться в школе', hint: 'Позже сможешь пойти на почту или учиться у фельдшера.', journal: 'Остался в школе.'},
+                {id: 'family', label: 'Помогать родным', hint: 'Укрепишь связь с домом.', ties: 2, journal: 'Взял на себя часть работы дома.'},
+                {id: 'apprentice', label: 'Стать подмастерьем', hint: 'Позже сможешь устроиться в мастерскую.', savings: 1, journal: 'Начал учиться ремеслу у соседа.'}
+              ]
+            };
+          case 'youth':
+            return {
+              title: 'Самостоятельная жизнь',
+              text: 'Родные могут оставить тебе место дома. Из окружного города пришло письмо с предложением работы.',
+              actions: [
+                {id: 'stay-home', label: 'Остаться рядом с родными', ties: 2, journal: 'Остался жить рядом с семьёй.'},
+                {id: 'leave-town', label: 'Переехать в окружной город', ties: -1, residence: 'Окружной город', hint: 'Будет проще найти работу в мастерской или на почте.', journal: 'Уехал в окружной город.'},
+                {id: 'seasonal', label: 'Уйти на сезонные заработки', savings: 2, journal: 'Поехал на заработки и привёз домой часть денег.'}
               ]
             };
           case 'livelihood': {
             const educated = decisions.childhood === 'school';
-            const actions = [];
-            if (educated) actions.push({id: 'workshop', label: 'Пойти учеником в мастерскую', hint: 'Ремесло даст право проситься механиком в часть.'});
-            actions.push(
-              {id: 'station', label: 'Устроиться на станцию', hint: 'Научишься водить и сможешь проситься водителем.'},
-              {id: 'home', label: 'Работать с семьёй'}
-            );
-            const text = educated ?
-              'Ты закончил школу. В мастерской ищут грамотного ученика, а на станции всегда нужна рабочая сила.' :
-              'Последние годы ты работал с семьёй. Можно остаться дома или подать заявление на станцию.';
-            return {title: 'Первый заработок', text, actions};
+            const inTown = decisions.youth === 'leave-town';
+            const options = ['station', 'home'];
+            if (educated || inTown || decisions.childhood === 'apprentice') options.unshift('workshop');
+            if (educated || inTown) options.push('post');
+            if (educated) options.push('clinic');
+            return {
+              title: 'Первая постоянная работа',
+              text: 'От этой работы зависит, что ты сможешь делать сам и на кого рассчитывать, когда придёт беда.',
+              actions: options.map(id => {
+                const job = CIVILIAN_TRADES[id];
+                return {id, label: job.label, hint: job.hint, savings: job.savings, ties: job.ties, journal: job.background};
+              })
+            };
           }
-          case 'mobilization':
+          case 'adulthood': {
+            const actions = [
+              {id: 'save', label: 'Отложить деньги на своё дело', savings: 2, journal: 'Отложил часть заработка на своё дело.'},
+              {id: 'support-home', label: 'Взять расходы семьи на себя', ties: 2, journal: 'Взял на себя расходы семьи и стал чаще бывать дома.'}
+            ];
+            if (trade.armyRole) actions.push({id: 'training', label: 'Пройти обучение по профессии', hint: 'Во время мобилизации можно будет сослаться на работу по специальности.', journal: 'Закончил обучение по профессии.'});
+            return {title: 'Куда вложить заработок', text: 'У тебя есть работа и немного свободы. Родным нужна поддержка, а у тебя появились свои планы.', actions};
+          }
+          case 'crisis':
+            return {
+              title: 'Спор за Южную переправу',
+              text: 'Автократия приостановила совместный надзор за мостом. Республика требует восстановить транзит. Поезда идут с задержками.',
+              actions: [
+                {id: 'at-work', label: 'Остаться на работе', savings: 1, journal: 'Остался работать, пока шли переговоры.'},
+                {id: 'return-home', label: 'Уехать к родным', residence: person.birthRegion, ties: 2, journal: 'Вернулся в родные места до закрытия переправы.'},
+                {id: 'aid', label: 'Помочь семьям рабочих, оставшихся без смен', ties: 1, journal: 'Помог собрать продукты для семей рабочих.'}
+              ]
+            };
+          case 'incident': {
+            const actions = [
+              {id: 'close', label: 'Провести это время с близкими', ties: 1, journal: 'Остался с близкими, пока власти пытались договориться.'},
+              {id: 'keep-working', label: 'Держаться за работу', savings: 1, journal: 'Продолжил работать после закрытия переправы.'}
+            ];
+            if (resources.savings > 0) actions.push({
+              id: 'buy-supplies', label: 'Потратить часть накоплений на дом',
+              savings: -1, ties: 2, journal: 'Купил для дома запас продуктов перед мобилизацией.'
+            });
+            return {title: 'Мост закрыт', text: 'У переправы погибли двое железнодорожников. Грузы остановились. Обе стороны отзывают работников с границы.', actions};
+          }
+          case 'mobilization': {
+            const actions = [
+              {id: 'volunteer', label: 'Пойти добровольцем', hint: 'Назначение сегодня.', journal: 'Явился добровольно в призывной пункт.'},
+              {id: 'draft', label: 'Дождаться повестки', hint: 'Назначение через двое суток.', journal: 'Получил повестку и явился в призывной пункт.'}
+            ];
+            if (resources.ties >= 4 || decisions.adulthood === 'training') actions.push({
+              id: 'defer', label: 'Закончить дела до призыва',
+              hint: 'Дадут четыре дня на передачу работы или заботу о родных.', journal: 'Получил четыре дня на передачу работы и семейные дела.'
+            });
             return {
               title: 'Началась мобилизация',
-              text: 'Война уже началась. В призывном пункте принимают добровольцев. Ты также можешь дождаться повестки.',
+              text: 'Переговоры сорвались. У переправы уже разворачиваются части, а в округе открыли призывной пункт.',
+              actions
+            };
+          }
+          case 'deferred':
+            return {
+              title: 'Последние дни дома',
+              text: 'До явки четыре дня. Дальше распоряжаться своим временем будет часть.',
               actions: [
-                {id: 'volunteer', label: 'Пойти добровольцем', hint: 'Получишь назначение сегодня.'},
-                {id: 'draft', label: 'Дождаться повестки', hint: 'Пройдёт двое суток. За это время части успеют провести бои.'}
+                {id: 'help-family', label: 'Уладить семейные дела', ties: 2, journal: 'Помог родным с делами перед отъездом.'},
+                {id: 'finish-shift', label: 'Передать работу и получить расчёт', savings: 2, journal: 'Передал работу и получил последний расчёт.'},
+                {id: 'community', label: 'Помочь с приёмом эвакуированных', ties: 1, journal: 'Помог устроить людей, уехавших от переправы.'}
               ]
             };
           case 'assignment': {
-            const trade = CIVILIAN_TRADES[decisions.livelihood];
             const actions = [{id: 'infantry', label: 'Принять назначение в пехоту'}];
-            if (trade.armyRole) {
-              const label = trade.armyRole === 'механик' ? 'Пойти в часть механиком' : 'Пойти в часть водителем';
-              actions.push({id: 'specialist', label, hint: 'При артиллерийской группе есть место для твоей специальности.'});
-            }
+            if (trade?.armyRole) actions.push({id: 'specialist', label: trade.serviceLabel, hint: 'Назначение по гражданской профессии.'});
             return {
               title: 'Назначение в часть',
-              text: trade.armyRole ?
-                'В штабе спрашивают, чему ты научился до войны. Можешь выбрать своё ремесло или принять назначение в стрелковый полк.' :
-                'Тебе предлагают место в стрелковом полку. После назначения часть выдаст первый приказ.',
+              text: trade?.armyRole ?
+                'В призывном пункте посмотрели твои бумаги и готовы учесть профессию.' :
+                'Тебе выдали направление в стрелковый полк. Там получишь первый приказ.',
               actions
             };
           }
@@ -441,65 +932,77 @@
         const person = getPlayer();
         if (person?.status !== 'civilian' || !person.life) return;
         const {stage, decisions} = person.life;
-        if (!civilianMoment(person)?.actions.some(action => action.id === choice)) return;
+        const moment = civilianMoment(person);
+        const action = moment?.actions.find(item => item.id === choice);
+        if (!action) return;
         decisions[stage] = choice;
-        switch (stage) {
-          case 'birth':
-            changeLifeStage(person, 'childhood');
-            person.role = 'ребёнок';
-            break;
-          case 'childhood':
-            recordLife(person, 'Детство', choice === 'school' ? 'Продолжил учиться в школе.' : 'Начал работать вместе с семьёй.');
-            changeLifeStage(person, 'livelihood');
-            person.role = 'подросток';
-            break;
-          case 'livelihood': {
+        changeCivilianResources(person, action);
+
+        if (stage === 'assignment') {
+          assignRecruit(person, choice === 'specialist');
+        } else if (stage === 'mobilization' && choice === 'defer') {
+          recordLife(person, 'Отсрочка', action.journal);
+          person.life.stage = 'deferred';
+        } else if (stage === 'mobilization' || stage === 'deferred') {
+          if (stage === 'deferred') recordLife(person, moment.title, action.journal);
+          const delay = stage === 'deferred' ? 4 : choice === 'draft' ? 2 : 0;
+          for (let i = 0; i < delay && state.phase === 'war'; i++) advanceOneDay(state);
+          if (state.phase === 'armistice') {
+            releaseFromService(state, person, 'Мобилизация закончилась до назначения.');
+          } else {
+            const summoned = stage === 'deferred' || choice === 'draft';
+            recordLife(person, summoned ? 'Повестка' : 'Доброволец',
+              summoned ? 'Явился в призывной пункт по повестке.' : action.journal);
+            person.life.stage = 'assignment';
+            person.role = 'призывник';
+          }
+        } else {
+          if (action.journal) recordLife(person, moment.title, action.journal);
+          const next = {birth: 'childhood', childhood: 'youth', youth: 'livelihood', livelihood: 'adulthood',
+            adulthood: 'crisis', crisis: 'incident', incident: 'mobilization'}[stage];
+          if (stage === 'birth') person.role = 'ребёнок';
+          if (stage === 'childhood') person.role = 'подросток';
+          if (stage === 'livelihood') {
             const trade = CIVILIAN_TRADES[choice];
-            recordLife(person, 'Первая работа', trade.background);
             person.role = trade.role;
             person.background = trade.background;
-            changeLifeStage(person, 'mobilization');
-            beginWar(state);
-            recordLife(person, 'Мобилизация', 'До места, где ты вырос, дошла весть о начале войны.', state.day);
-            break;
           }
-          case 'mobilization':
-            if (choice === 'volunteer') {
-              recordLife(person, 'Доброволец', 'Явился в призывной пункт добровольно.', state.day);
-            } else {
-              advanceOneDay(state);
-              advanceOneDay(state);
-              recordLife(person, 'Повестка', 'Получил повестку и явился в призывной пункт.', state.day);
-            }
-            changeLifeStage(person, 'assignment');
-            person.role = 'призывник';
-            break;
-          case 'assignment':
-            assignRecruit(person, choice === 'specialist');
-            break;
+          if (next === 'crisis') beginCrisis(state);
+          else if (next === 'incident') reportIncident(state);
+          else if (next === 'mobilization') {
+            beginWar(state);
+            recordLife(person, 'Мобилизация', 'До твоего дома дошла весть о начале войны.');
+          } else {
+            setCampaignDate(state, STORY_DATES[next]);
+          }
+          person.life.stage = next;
         }
         refreshPlayer();
       }
 
       function assignRecruit(person, specialist) {
         const divisions = state.divisions.filter(division => division.faction === person.faction);
-        const division = divisions.find(item => state.activeBattle.sectorId === item.sector) || divisions[0];
-        const {armyRole} = CIVILIAN_TRADES[person.life.decisions.livelihood];
+        const division = divisions.find(item => state.activeBattle?.sectorId === item.sector) || divisions[0];
+        const trade = CIVILIAN_TRADES[person.life.decisions.livelihood];
         person.life.stage = 'serving';
         person.rank = 'рядовой';
-        person.role = specialist ? armyRole : 'пехотинец';
+        person.role = specialist && trade?.armyRole ? trade.armyRole : 'пехотинец';
         person.divisionId = division.id;
-        person.regiment = specialist ? division.regiments[1] : division.regiments[0];
+        person.regiment = division.regiments[specialist && trade?.armyRole ? trade.regiment : 0];
         person.joinedDay = state.day;
         person.status = 'active';
-        recordLife(person, 'Назначение', `${division.name}, ${person.regiment}. Должность — ${person.role}.`, state.day);
+        recordLife(person, 'Назначение', `${division.name}, ${person.regiment}. Должность — ${person.role}.`);
         record(person, state.day, `Зачислен в часть: ${division.name}.`, 'command', person.regiment);
         addEvent(state, `${person.name} прибыл в часть.`, 'command', `${division.name} · ${person.role}`);
       }
 
       function createCampaign(reservedName = '') {
         const campaign = {
-          version: 1,
+          version: 2,
+          phase: 'peace',
+          date: birthForCampaign(),
+          war: null,
+          armistice: null,
           id: 'OP-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
           day: 0,
           activeBattle: null,
@@ -544,31 +1047,70 @@
             const person = {
               ...identity,
               id: division.id + '-P' + String(i + 1).padStart(2, '0'),
-              age: between(19, 43),
+              birthDate: (1918 - between(19, 43)) + '-02-' + String(between(1, 28)).padStart(2, '0'),
+              age: 0,
               rank,
               role,
               regiment: regimentIndex === null ? 'штаб дивизии' : division.regiments[regimentIndex],
               divisionId: division.id,
               trait: pick(TRAITS),
               background,
-              status: 'active',
-              joinedDay: 0,
+              status: 'reserve',
+              joinedDay: null,
               battles: 0,
               history: []
             };
-            person.history.push({timeLabel: 'До войны', text: 'Зачислен в часть: ' + division.name + '.', type: 'command', sub: background});
             campaign.people.push(person);
           }
         }
+        setCampaignDate(campaign, campaign.date);
         return campaign;
+      }
+
+      function migrateCalendar(s) {
+        if (s.version === 2) return s;
+        s.version = 2;
+        const hero = s.people.find(person => person.id === s.playerId);
+        if (hero?.life) {
+          hero.birthDate = STORY_DATES.birth;
+          hero.civilian = civilianProfile(hero);
+          if (hero.life.decisions.livelihood) hero.civilian.savings = 1;
+          for (const entry of hero.life.events) {
+            entry.date = entry.day ? campaignDate(entry.day) :
+              {0: STORY_DATES.birth, 12: STORY_DATES.childhood, 16: STORY_DATES.livelihood}[entry.age];
+          }
+        }
+        if (s.day > 0) {
+          s.phase = 'war';
+          const sectorIndex = s.sectors.findIndex(sector => sector.id === s.activeBattle.sectorId);
+          s.war = makeWar(s.day, sectorIndex + 1);
+          const previousExhaustion = Math.min(50, s.battles * 3);
+          s.war.exhaustion = {steppe: previousExhaustion, republic: previousExhaustion};
+          if (s.activeBattle.playerScene && !s.activeBattle.playerScene.cards) {
+            Object.assign(s.activeBattle.playerScene, {cards: ['straggler'], answers: []});
+          }
+          setCampaignDate(s, campaignDate(s.day));
+        } else {
+          s.phase = 'peace';
+          s.war = null;
+          s.armistice = null;
+          s.activeBattle = null;
+          for (const person of s.people) {
+            if (person.status === 'active') person.status = 'reserve';
+          }
+          setCampaignDate(s, STORY_DATES[hero?.life?.stage] || STORY_DATES.birth);
+        }
+        return s;
       }
 
       function loadState() {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-          if (saved?.version === 1 && (saved.day === 0 || saved.activeBattle) &&
-              [saved.divisions, saved.people, saved.sectors, saved.events].every(Array.isArray) &&
-              saved.divisions.length && saved.sectors.length) return saved;
+          if (![1, 2].includes(saved?.version)) return null;
+          if (![saved.divisions, saved.people, saved.sectors, saved.events].every(Array.isArray) ||
+              !saved.divisions.length || !saved.sectors.length) return null;
+          if (saved.version === 1 && saved.day > 0 && !saved.activeBattle) return null;
+          return migrateCalendar(saved);
         } catch {
           // Local storage can be unavailable or contain an unreadable save.
         }
@@ -586,12 +1128,12 @@
       }
 
       function addEvent(s, text, type = 'neutral', sub = '') {
-        s.events.unshift({day: s.day, text, sub, type});
+        s.events.unshift({day: s.day, date: s.date, text, sub, type});
         if (s.events.length > 700) s.events.length = 700;
       }
 
       function record(person, day, text, type, sub = '') {
-        person.history.unshift({day, text, type, sub});
+        person.history.unshift({day, date: campaignDate(day), text, type, sub});
       }
 
       function sectorName(s, id) {
@@ -603,8 +1145,8 @@
       }
 
       function scheduleBattle(s) {
-        const sector = s.sectors[(s.day - 1) % s.sectors.length];
-        const attacker = sector.control >= 50 ? 'steppe' : 'republic';
+        const sector = s.sectors[s.war.nextSector % s.sectors.length];
+        const attacker = s.day === 1 ? 'steppe' : sector.control >= 50 ? 'steppe' : 'republic';
         const defender = attacker === 'steppe' ? 'republic' : 'steppe';
         const attackingDivision = s.divisions.find(d => d.faction === attacker && d.sector === sector.id);
         const defendingDivision = s.divisions.find(d => d.faction === defender && d.sector === sector.id);
@@ -617,8 +1159,70 @@
           defenderDivision: defendingDivision.id,
           resolved: false
         };
+        s.war.nextSector++;
+        s.war.nextFight = s.day + between(1, 2);
         addEvent(s, `Назначен бой у участка «${sector.name}».`, 'command',
           `${attackingDivision.name} против ${defendingDivision.name}`);
+      }
+
+      function campaignLead(s) {
+        if (s.sectors.every(sector => sector.control >= 68)) return 'republic';
+        if (s.sectors.every(sector => sector.control <= 32)) return 'steppe';
+        return null;
+      }
+
+      function negotiationTerms(s) {
+        const war = s.war;
+        const lead = campaignLead(s);
+        if (lead !== (war.controlStreak?.country || null)) {
+          war.controlStreak = lead ? {country: lead, since: s.day} : null;
+        }
+        if (s.battles >= 4 && war.controlStreak && s.day - war.controlStreak.since >= 2) {
+          return {winner: lead, reason: `${factionName(lead)} закрепила перевес на обоих участках.`};
+        }
+        const {steppe, republic} = war.exhaustion;
+        if (s.day >= 13 && Math.min(steppe, republic) >= 43) {
+          return {winner: null, reason: 'Потери и перебои с пополнением вынудили обе стороны согласиться на переговоры.'};
+        }
+        if (s.day >= war.reviewDay) {
+          return {winner: null, reason: 'Ни одна сторона не удержала перевес на обоих участках. Правительства приняли предложение пограничной комиссии о прекращении огня.'};
+        }
+        return null;
+      }
+
+      function scheduleWarDay(s) {
+        const war = s.war;
+        s.activeBattle = null;
+        if (war.period === 'talks') {
+          if (s.day >= war.changeDay) signArmistice(s);
+          return;
+        }
+        const terms = negotiationTerms(s);
+        if (terms) {
+          war.period = 'talks';
+          war.talks = terms;
+          war.changeDay = s.day + between(2, 4);
+          addEvent(s, 'Обе стороны приостановили бои и начали переговоры.', 'politics', terms.reason);
+          return;
+        }
+        if (s.day >= war.changeDay) {
+          war.period = war.period === 'fighting' ? 'lull' : 'fighting';
+          const lull = war.period === 'lull';
+          war.changeDay = s.day + (lull ? between(2, 4) : between(4, 6));
+          if (lull) addEvent(s, 'На фронте затишье. Части пополняют запасы и приводят состав в порядок.', 'command');
+          else addEvent(s, 'Затишье закончилось. Штабы возобновили операции.', 'command');
+        }
+        if (war.period === 'fighting' && s.day >= war.nextFight) scheduleBattle(s);
+      }
+
+      function signArmistice(s) {
+        const {winner, reason} = s.war.talks;
+        let terms = 'Части прекращают огонь на текущей линии. Транзит через Южную переправу переходит под совместный надзор.';
+        if (winner === 'steppe') terms = 'Автократия получает право надзора за Южной переправой. Вывоз гражданских грузов через неё возобновляется.';
+        if (winner === 'republic') terms = 'Возобновляется транзит через Южную переправу на прежних условиях. Автократия отказывается от единоличного надзора.';
+        s.phase = 'armistice';
+        s.armistice = {day: s.day, date: s.date, winner, reason, terms, exchangeDay: s.day + 2, demobilizationDay: s.day + 4};
+        addEvent(s, 'Подписано перемирие. Боевые действия прекратились.', 'politics', terms);
       }
 
       function baseScore(division) {
@@ -633,11 +1237,12 @@
         return true;
       }
 
-      function applyPersonOutcome(s, person, division, won, chance) {
+      function applyPersonOutcome(s, person, division, won, chance, merit = 0) {
         const location = `участок «${sectorName(s, s.activeBattle.sectorId)}»`;
         person.battles++;
         if (chance < (won ? .025 : .055)) {
           person.status = 'fallen';
+          person.deathDate = s.date;
           record(person, s.day, `Погиб в бою (${location}).`, 'fallen');
           addEvent(s, `${person.name} погиб в бою.`, 'fate', division.name);
           return 'fallen';
@@ -656,7 +1261,7 @@
           addEvent(s, `${person.name} ранен и эвакуирован.`, 'fate', division.name);
           return 'wounded';
         }
-        const promoted = won && Math.random() < .12 && advanceRank(person);
+        const promoted = won && Math.random() < (.08 + merit) && advanceRank(person);
         record(person, s.day, `Вернулся после боя без ранения (${location}).`, 'battle');
         if (promoted) {
           record(person, s.day, `После боя получил новое звание: ${person.rank}.`, 'promotion');
@@ -665,39 +1270,47 @@
         return promoted ? 'promoted' : 'returned';
       }
 
-      function applySideLoss(s, division, won, participant, scene, help) {
+      function applySideLoss(s, division, won, participant, scene) {
         const loss = clamp(between(22, 52) / 10 * (won ? .8 : 1.12), 1.2, 8);
         division.strength = clamp(division.strength - loss, 12, 100);
-        division.supply = clamp(division.supply - between(3, 8), 5, 100);
+        division.supply = clamp(division.supply - between(5, 9), 5, 100);
         division.morale = clamp(division.morale + (won ? between(2, 6) : -between(4, 9)), 15, 100);
         division.experience = clamp(division.experience + between(1, 3), 0, 100);
         const hero = participant?.divisionId === division.id ? participant : null;
+        const effects = hero ? battleSummary(scene) : null;
         const others = s.people.filter(person => person.divisionId === division.id &&
           person.status === 'active' && person.id !== s.playerId);
         const comrade = hero && scene?.comradeId ? others.find(person => person.id === scene.comradeId) : null;
-        const participants = [hero, comrade].filter(Boolean);
-        participants.push(...shuffle(others.filter(person => person !== comrade)).slice(0, 4 - participants.length));
+        const group = [hero, comrade].filter(Boolean);
+        group.push(...shuffle(others.filter(person => person !== comrade)).slice(0, 4 - group.length));
         const exposed = Math.max(1, Math.ceil(loss / 2.7));
         let heroOutcome;
-        let helped = false;
-        for (let i = 0; i < participants.length; i++) {
-          const person = participants[i];
+        for (const [i, person] of group.entries()) {
           let chance = i < exposed || Math.random() <= .65 ? Math.random() : 1;
-          if (person === hero && help) chance /= 1.25;
-          if (person === comrade && help && hero.status === 'active') {
-            chance *= 1.7;
-            helped = true;
+          if (person === hero) {
+            const {fatigue, trust} = serviceProfile(person);
+            chance = clamp(chance + Math.min(.09, person.battles * .015) + trust * .012 -
+              fatigue * .018 - effects.risk, 0, 1);
           }
-          const outcome = applyPersonOutcome(s, person, division, won, chance);
+          if (person === comrade && effects.aid) {
+            chance = clamp(chance + effects.aid * .5, 0, 1);
+          }
+          const merit = person === hero ? effects.merit + serviceProfile(person).trust * .014 : 0;
+          const outcome = applyPersonOutcome(s, person, division, won, chance, merit);
           if (person === hero) heroOutcome = outcome;
         }
-        return {loss, heroOutcome, comrade, helped};
+        if (comrade && effects.aid) {
+          record(comrade, s.day, `Во время боя получил помощь от бойца ${hero.name}.`, 'battle');
+        }
+        s.war.exhaustion[division.faction] = Math.min(100, s.war.exhaustion[division.faction] +
+          1 + loss * .65 + (division.supply < 44 ? 1.1 : 0));
+        return {loss, heroOutcome, comrade, aided: Boolean(comrade && effects.aid)};
       }
 
       function resolveBattle(s, options = {}) {
         const battle = s.activeBattle;
-        if (battle.resolved) return;
-        const {participant = null, skipped = null, choice = null} = options;
+        if (s.phase !== 'war' || !battle || battle.resolved) return;
+        const {participant = null} = options;
         const attacker = s.divisions.find(d => d.id === battle.attackerDivision);
         const defender = s.divisions.find(d => d.id === battle.defenderDivision);
         const sector = s.sectors.find(item => item.id === battle.sectorId);
@@ -716,9 +1329,8 @@
         }
 
         const scene = participant && battle.playerScene?.personId === participant.id ? battle.playerScene : null;
-        const help = Boolean(scene?.comradeId && choice === 'help');
-        const attackResult = applySideLoss(s, attacker, winner === battle.attacker, participant, scene, help);
-        const defenseResult = applySideLoss(s, defender, winner === battle.defender, participant, scene, help);
+        const attackResult = applySideLoss(s, attacker, winner === battle.attacker, participant, scene);
+        const defenseResult = applySideLoss(s, defender, winner === battle.defender, participant, scene);
         const shift = Math.abs(sector.control - before);
         const outcome = winner ? `Перевес у стороны «${factionName(winner)}».` : 'Бой завершился без решающего перевеса.';
         battle.resolved = true;
@@ -730,104 +1342,333 @@
 
         const personal = attackResult.heroOutcome ? attackResult : defenseResult;
         if (participant && personal.heroOutcome) {
-          let note = '';
-          if (personal.comrade) {
-            const comrade = personal.comrade;
-            if (help) {
-              note = personal.helped
-                ? `Ты остался рядом, чтобы помочь. По донесению, ${comrade.name} ${statusLabel(comrade.status).toLowerCase()}.`
-                : `Ты остался, чтобы помочь. Что стало с товарищем, пока неизвестно.`;
-              if (personal.helped) record(comrade, s.day, `Получил помощь. Рядом был ${participant.name}.`, 'battle');
-            } else {
-              note = 'Когда товарищ отстал, ты ушёл с группой.';
-            }
-            record(participant, s.day, note, 'battle');
-          }
+          const note = personal.aided ?
+            `В донесении о товарище указано: ${personal.comrade.name} · ${statusLabel(personal.comrade.status).toLowerCase()}.` : '';
           battle.playerResult = {personId: participant.id, outcome: personal.heroOutcome, note};
-        } else if (skipped) {
-          record(skipped, s.day, `Остался при части, пока подразделение участвовало в бою (${sector.name}).`, 'neutral');
-          battle.playerResult = {personId: skipped.id, outcome: 'skipped'};
         }
 
         addEvent(s, `Бой за «${sector.name}». ${battle.result}`, 'battle',
           `${attacker.name} −${attackResult.loss.toFixed(1)} п. п. · ${defender.name} −${defenseResult.loss.toFixed(1)} п. п. боеспособности`);
       }
 
+      function releaseFromService(s, person, reason) {
+        person.status = 'demobilized';
+        if (!person.civilian) person.civilian = civilianProfile(person);
+        changeCivilianResources(person, {savings: person.divisionId ? 1 : 0});
+        if (!person.postwar) person.postwar = {stage: 'return'};
+        record(person, s.day, reason, 'recovery');
+        addEvent(s, `${person.name} выбыл из действующей армии.`, 'fate', reason);
+      }
+
       function recoverPeople(s) {
+        const atPeace = s.phase === 'armistice';
         for (const person of s.people) {
           if (person.status === 'wounded' && person.recoverDay <= s.day) {
             person.status = 'active';
             delete person.recoverDay;
-            record(person, s.day, 'Выписан из госпиталя и вернулся в строй.', 'recovery');
-            addEvent(s, `${person.name} вернулся в строй.`, 'fate', divisionName(s, person.divisionId));
-          } else if (person.status === 'captured' && s.day - person.capturedDay >= 4 && Math.random() < .12) {
-            person.status = 'active';
-            delete person.capturedDay;
-            record(person, s.day, 'Освобождён при обмене и вернулся в часть.', 'recovery');
-            addEvent(s, `${person.name} вернулся из плена.`, 'fate', divisionName(s, person.divisionId));
+            const text = atPeace ? 'Выписан из госпиталя.' : 'Выписан из госпиталя и вернулся в строй.';
+            record(person, s.day, text, 'recovery');
+            addEvent(s, `${person.name}: ${text.toLocaleLowerCase('ru')}`, 'fate', divisionName(s, person.divisionId));
+          } else if (person.status === 'captured') {
+            const exchanged = atPeace ? s.day >= s.armistice.exchangeDay :
+              s.day - person.capturedDay >= 4 && Math.random() < .12;
+            if (exchanged) {
+              person.status = 'active';
+              delete person.capturedDay;
+              record(person, s.day, atPeace ? 'Вернулся по условиям обмена после перемирия.' :
+                'Освобождён при обмене и вернулся в часть.', 'recovery');
+              addEvent(s, `${person.name} вернулся из плена.`, 'fate', divisionName(s, person.divisionId));
+            }
+          }
+          if (atPeace && person.status === 'active' && s.day >= s.armistice.demobilizationDay) {
+            releaseFromService(s, person, 'Демобилизован после перемирия.');
           }
         }
       }
 
       function advanceOneDay(s) {
-        if (!s.activeBattle.resolved) resolveBattle(s);
+        if (s.phase !== 'war' && s.phase !== 'armistice') return;
+        if (s.activeBattle && !s.activeBattle.resolved) resolveBattle(s);
         s.day++;
-        for (const division of s.divisions) {
-          division.supply = clamp(division.supply + between(2, 5), 0, 100);
-          division.strength = clamp(division.strength + (division.supply > 35 ? between(0, 2) : 0), 12, 100);
-          division.morale = clamp(division.morale + between(0, 2), 10, 100);
+        setCampaignDate(s, campaignDate(s.day));
+        if (s.phase === 'war') {
+          const lull = s.war.period !== 'fighting';
+          for (const division of s.divisions) {
+            division.supply = clamp(division.supply + (lull ? between(3, 6) : between(1, 3)), 0, 100);
+            const strengthGain = division.supply > 35 ? between(0, lull ? 2 : 1) : 0;
+            division.strength = clamp(division.strength + strengthGain, 12, 100);
+            division.morale = clamp(division.morale + between(0, 2), 10, 100);
+          }
+          scheduleWarDay(s);
         }
         recoverPeople(s);
-        scheduleBattle(s);
+      }
+
+      function postwarMoment(person) {
+        const {savings, ties, residence} = person.civilian;
+        const origin = person.birthRegion || 'родные места';
+        const trade = CIVILIAN_TRADES[person.life?.decisions.livelihood];
+        switch (person.postwar.stage) {
+          case 'return': {
+            const actions = [
+              {id: 'go-home', label: 'Вернуться в родные места', hint: 'Дорога и первые дни дома займут неделю.',
+                days: 7, residence: origin, ties: 2, comfort: 'home', journal: 'Вернулся в родные места.'},
+              {id: 'find-work', label: 'Поехать в окружной город', hint: 'Дорога и поиск первого заработка займут две недели.',
+                days: 14, residence: 'Окружной город', savings: 1, comfort: 'town', journal: 'Поехал в окружной город искать заработок.'}
+            ];
+            if ((person.service?.trust || 0) >= 3) actions.push({
+              id: 'visit-comrades', label: 'Уехать с сослуживцами', hint: 'Они предложили вместе снять жильё и искать работу.',
+              days: 10, residence: 'Окружной город', savings: 1, ties: 1, comfort: 'comrades', journal: 'Устроился в городе вместе с сослуживцами.'
+            });
+            return {
+              title: 'Получены документы',
+              text: 'Война закончилась. Тебе выдали документы и расчёт. Теперь ты сам решаешь, куда ехать.',
+              actions
+            };
+          }
+          case 'livelihood': {
+            const actions = [
+              {id: 'wages', label: trade ? 'Найти работу по довоенной профессии' : 'Устроиться на работу',
+                days: 30, savings: trade ? 2 : 1, journal: trade ? 'Вернулся к довоенной профессии.' : 'Нашёл постоянную работу.'},
+              {id: 'home-work', label: 'Взяться за работу вместе с близкими',
+                days: 30, ties: 2, journal: 'Стал работать вместе с близкими.'}
+            ];
+            if (savings >= 3) actions.push({
+              id: 'open-shop', label: 'Вложить накопления в своё дело', days: 30, savings: -3,
+              journal: 'Вложил накопления в своё дело.'
+            });
+            if (residence !== origin && ties >= 4) actions.push({
+              id: 'join-home', label: 'Воссоединиться с семьёй',
+              days: 14, ties: 1, residence: origin, journal: 'Вернулся к семье после поисков работы.'
+            });
+            const text = person.postwar.arrival === 'comrades' ?
+              'Сослуживцы помогли с жильём. Теперь надо решить, чем зарабатывать.' :
+              ties >= 4 ? 'Близкие готовы помочь тебе устроиться. Разузнай, какие возможности тебе подходят.' :
+                'За время твоего отсутствия всё изменилось. Предстоит найти работу и решить, на кого можно опереться.';
+            return {title: 'Первый мирный заработок', text, actions};
+          }
+          case 'settle': {
+            const actions = [
+              {id: 'put-down-roots', label: 'Остаться и обустроить дом', days: 60, ties: 1, journal: 'Обустроил дом и остался жить на новом месте.'},
+              {id: 'letter-friends', label: 'Разыскать сослуживцев', days: 30, ties: 1, journal: 'Связался с сослуживцами и узнал, как они устроились.'}
+            ];
+            if (savings >= 2) actions.push({
+              id: 'study-again', label: 'Потратить накопления на обучение', days: 90, savings: -2, journal: 'Начал учиться новой профессии.'
+            });
+            const text = person.postwar.job === 'open-shop' ?
+              'В своём деле появились первые клиенты. Теперь можно подумать, как устроить остальную жизнь.' :
+              'Первый месяц после возвращения позади. Ты снова можешь строить планы на будущее.';
+            return {title: 'Что оставить в мирной жизни', text, actions};
+          }
+          default:
+            return {title: 'Жизнь после войны', text: person.postwar.ending, actions: []};
+        }
+      }
+
+      function takePostwarDecision(choice) {
+        const person = getPlayer();
+        if (state.phase !== 'armistice' || person?.status !== 'demobilized' || !person.postwar) return;
+        const {stage} = person.postwar;
+        const moment = postwarMoment(person);
+        const action = moment.actions.find(item => item.id === choice);
+        if (!action) return;
+        changeCivilianResources(person, action);
+        for (let i = 0; i < action.days; i++) advanceOneDay(state);
+        record(person, state.day, action.journal, 'decision', moment.title);
+        if (stage === 'return') person.postwar.arrival = action.comfort;
+        if (stage === 'livelihood') person.postwar.job = action.id;
+        if (stage === 'settle') person.postwar.ending = action.journal;
+        person.postwar.stage = {return: 'livelihood', livelihood: 'settle', settle: 'finished'}[stage];
+        refreshPlayer();
+      }
+
+      function serviceProfile(person) {
+        if (!person.service) person.service = {fatigue: 0, trust: 0};
+        return person.service;
+      }
+
+      function choiceEffects(person, choice) {
+        const service = serviceProfile(person);
+        service.fatigue = clamp(service.fatigue + (choice.fatigue || 0), 0, 8);
+        service.trust = clamp(service.trust + (choice.trust || 0), 0, 8);
+        if (choice.ties) {
+          if (!person.civilian) person.civilian = civilianProfile(person);
+          changeCivilianResources(person, choice);
+        }
+      }
+
+      function availableComrades(s, person) {
+        return s.people.filter(candidate => candidate.id !== person.id &&
+          candidate.divisionId === person.divisionId && candidate.status === 'active' &&
+          candidate.regiment !== 'штаб дивизии');
+      }
+
+      function battleScenes(person, battle) {
+        const comrades = availableComrades(state, person);
+        const unitMates = comrades.filter(candidate => candidate.regiment === person.regiment);
+        const comrade = pick(unitMates.length ? unitMates : comrades);
+        const opening = ['shelter', 'noise', 'brokenLine', 'halt'];
+        const closing = ['messenger', 'withdrawal', 'quietEnd', 'whatToSay'];
+        const possible = ['shelter', 'noise', 'halt', 'brokenLine', 'lostKit', 'doubt'];
+        if (battle.sectorId === 'crossing') opening.push('crossing');
+        if (comrade) possible.push('grenade', 'straggler', 'stretcher', 'panic');
+        if (person.role === 'санитар') possible.push('fieldCare', 'fieldCare');
+        if (['механик', 'водитель'].includes(person.role)) possible.push('machine', 'machine');
+        if (['связист', 'радист'].includes(person.role)) possible.push('dispatch', 'dispatch');
+        if ((person.service?.fatigue || 0) >= 5) possible.push('exhausted', 'exhausted');
+        const start = pick(opening.filter(id => id !== person.lastBattleOpening));
+        const middle = pick(possible.filter(id => id !== start && id !== person.lastBattleMiddle));
+        const end = pick(closing.filter(id => id !== person.lastBattleClosing));
+        return {personId: person.id, comradeId: comrade?.id, cards: [start, middle, end], answers: []};
+      }
+
+      function choiceHint(choice) {
+        const details = [];
+        if (choice.risk) details.push('Риск для тебя выше');
+        if (choice.aid) details.push('Можешь помочь товарищу');
+        if (choice.fatigue < 0) details.push('Станешь меньше уставать');
+        if (choice.fatigue > 0) details.push('Потребует сил');
+        if (choice.trust) details.push('Товарищи это запомнят');
+        if (choice.ties) details.push('Поддержишь связь с домом');
+        return details.join(' · ');
+      }
+
+      function battleSceneActions(card) {
+        return card.choices.map(choice => ({
+          id: 'battle-choice', choice: choice.id, label: choice.label, hint: choiceHint(choice)
+        }));
+      }
+
+      function currentScene(battle) {
+        const scene = battle?.playerScene;
+        return scene ? BATTLE_SCENES[scene.cards[scene.answers.length]] : null;
+      }
+
+      function battleSummary(scene) {
+        const effects = {risk: 0, aid: 0, merit: 0};
+        if (!scene) return effects;
+        scene.answers.forEach((answer, index) => {
+          const choice = BATTLE_SCENES[scene.cards[index]].choices.find(candidate => candidate.id === answer);
+          if (!choice) return;
+          effects.risk += choice.risk || 0;
+          effects.aid += choice.aid || 0;
+          effects.merit += choice.merit || 0;
+        });
+        return effects;
       }
 
       function currentPlayerOrder() {
         const person = getPlayer();
-        return person?.status === 'active' && state.activeBattle && !state.activeBattle.resolved &&
-          isInBattle(person, state.activeBattle) ? person : null;
+        const battle = state.activeBattle;
+        return state.phase === 'war' && person?.status === 'active' && battle && !battle.resolved &&
+          isInBattle(person, battle) ? person : null;
       }
 
       function enterBattle() {
         const person = currentPlayerOrder();
         if (!person || state.activeBattle.playerScene) return;
-        const comrades = state.people.filter(candidate => candidate.id !== person.id &&
-          candidate.divisionId === person.divisionId && candidate.status === 'active' &&
-          candidate.regiment !== 'штаб дивизии');
-        const unitMates = comrades.filter(candidate => candidate.regiment === person.regiment);
-        if (comrades.length && (person.battles === 0 || Math.random() < .5)) {
-          const comrade = pick(unitMates.length ? unitMates : comrades);
-          state.activeBattle.playerScene = {personId: person.id, comradeId: comrade.id};
-        } else {
-          resolveBattle(state, {participant: person});
-        }
+        state.activeBattle.playerScene = battleScenes(person, state.activeBattle);
+        choiceEffects(person, {fatigue: 2});
         refreshPlayer();
       }
 
       function finishBattle(choice) {
         const person = currentPlayerOrder();
-        if (!person || state.activeBattle.playerScene?.personId !== person.id) return;
-        if (choice !== 'help' && choice !== 'leave') return;
-        resolveBattle(state, {participant: person, choice});
+        const battle = state.activeBattle;
+        const scene = battle?.playerScene;
+        const card = currentScene(battle);
+        if (!person || scene?.personId !== person.id || !card) return;
+        const action = card.choices.find(item => item.id === choice);
+        if (!action) return;
+        scene.answers.push(choice);
+        if (action.followUp && scene.answers.length === 1 && scene.cards.length > 1) {
+          scene.cards[1] = action.followUp;
+        }
+        if (action.endsEpisode) scene.cards.length = scene.answers.length;
+        choiceEffects(person, action);
+        record(person, state.day, action.journal, 'decision', card.title);
+        if (scene.answers.length === scene.cards.length) {
+          [person.lastBattleOpening, person.lastBattleMiddle, person.lastBattleClosing] = scene.cards;
+          resolveBattle(state, {participant: person});
+        }
         refreshPlayer();
       }
 
-      function stayWithUnit() {
-        const person = currentPlayerOrder();
-        if (!person || state.activeBattle.playerScene) return;
-        resolveBattle(state, {skipped: person});
+      function dutyScene(person) {
+        const pool = state.war.period === 'talks' ? TALKS_SCENES :
+          state.war.period === 'lull' ? LULL_SCENES : DUTY_SCENES;
+        const options = pool.filter(scene => scene.title !== person.lastDuty);
+        const seed = `${state.id}:${person.id}:${state.day}`;
+        let key = 2166136261;
+        for (const character of seed) key = Math.imul(key ^ character.charCodeAt(0), 16777619);
+        return options[(key >>> 0) % options.length];
+      }
+
+      function takeDutyDecision(choice) {
+        const person = getPlayer();
+        if (state.phase !== 'war' || person?.status !== 'active' || currentPlayerOrder() ||
+            state.activeBattle?.playerResult?.personId === person.id) return;
+        const scene = dutyScene(person);
+        const action = scene.choices.find(item => item.id === choice);
+        if (!action) return;
+        choiceEffects(person, action);
+        record(person, state.day, action.journal, 'decision', scene.title);
+        person.lastDuty = scene.title;
+        advanceOneDay(state);
         refreshPlayer();
+      }
+
+      function takeRecoveryDecision(choice) {
+        const person = getPlayer();
+        if (!person || !['wounded', 'captured'].includes(person.status)) return;
+        if (state.activeBattle?.playerResult?.personId === person.id) return;
+        const choiceSet = recoveryMoment(person);
+        const action = choiceSet.actions.find(item => item.choice === choice);
+        if (!action) return;
+        choiceEffects(person, action);
+        const previousStatus = person.status;
+        record(person, state.day, action.journal, 'decision', choiceSet.title);
+        for (let day = 0; day < (action.days || 1) && person.status === previousStatus; day++) {
+          advanceOneDay(state);
+        }
+        refreshPlayer();
+      }
+
+      function recoveryMoment(person) {
+        const wounded = person.status === 'wounded';
+        if (!wounded) {
+          const text = state.phase === 'armistice' ?
+            `Обмен назначен на ${displayDate(campaignDate(state.armistice.exchangeDay))}.` :
+            'Ты ждёшь обмена. С тобой сидят люди из других частей, и некоторые давно потеряли связь с домом.';
+          return {title: 'Ты в плену', text, actions: [
+            {id: 'recovery-choice', choice: 'list', label: 'Помочь составить список имён',
+              trust: 1, journal: 'Запомнил имена других пленных, чтобы передать весточку после обмена.'},
+            {id: 'recovery-choice', choice: 'rest', label: 'Подождать несколько дней', fatigue: -1, days: 3, journal: 'Поберёг силы в ожидании обмена.'}
+          ]};
+        }
+        const actions = [
+          {id: 'recovery-choice', choice: 'rest', label: 'Отдохнуть', fatigue: -2, days: 5, journal: 'Отдыхал в госпитале.'},
+          {id: 'recovery-choice', choice: 'write', label: 'Отправить письмо домой', ties: 1, journal: 'Отправил домой известие о ранении.'}
+        ];
+        return {title: 'Ты в госпитале', text: `Выписку ожидают ${displayDate(campaignDate(person.recoverDay))}.`, actions};
       }
 
       function nextPlayerDay() {
-        if (state.day < 1 || getPlayer()?.status === 'civilian' || currentPlayerOrder()) return;
+        const person = getPlayer();
+        if (state.day < 1 || ['civilian', 'demobilized'].includes(person?.status) || currentPlayerOrder()) return;
+        if (['wounded', 'captured'].includes(person?.status) && state.activeBattle?.playerResult?.personId !== person.id) return;
+        if (state.phase === 'war' && person?.status === 'active' && state.activeBattle?.playerResult?.personId !== person.id) return;
+        if (person?.status === 'active' && person.service && state.activeBattle?.playerResult?.personId === person.id) {
+          choiceEffects(person, {fatigue: -1});
+        }
         advanceOneDay(state);
-        if (!getPlayer()) restorePlayer(state);
+        if (!getPlayer() && state.phase === 'war') restorePlayer(state);
         refreshPlayer();
       }
 
       function takeAnotherSoldier() {
         const current = getPlayer();
-        if (current && current.status !== 'fallen') return;
+        if (state.phase !== 'war' || (current && current.status !== 'fallen')) return;
         const next = chooseRandomSoldier(state);
         if (!next) return;
         state.playerId = next.id;
@@ -836,10 +1677,10 @@
 
       function factionName(id){return FACTIONS[id]?.name||id||"—"}function pct(n){return Math.round(n)+'%'}
       function initials(name){return name.split(' ').map(x=>x[0]).slice(0,2).join('')}
-      function statusLabel(s){return{active:'В строю',wounded:'Ранен',captured:'В плену',fallen:'Погиб',civilian:'Гражданский'}[s]||s}
+      function statusLabel(s){return{active:'В строю',wounded:'Ранен',captured:'В плену',fallen:'Погиб',civilian:'Гражданский',reserve:'В резерве',demobilized:'Демобилизован'}[s]||s}
       function statusClass(s){return s==='active'?'active':s}
       function eventType(type) {
-        if (type === 'battle') return 'battle';
+        if (type === 'battle' || type === 'politics') return type;
         return ['fate', 'wounded', 'captured', 'fallen'].includes(type) ? 'fate' : 'normal';
       }
       function render({focus = false} = {}) {
@@ -847,10 +1688,16 @@
         const character = playing ? getPlayer() : null;
         let page = VIEWS[view];
         if (playing && characterDraft) page = {title: 'Новый персонаж', kicker: 'Игрок'};
+        else if (character?.status === 'demobilized') page = {title: 'После войны', kicker: 'Игрок'};
         else if (character?.life && character.status === 'civilian') page = {title: 'До службы', kicker: 'Игрок'};
         const subtitle = document.getElementById('view-subtitle');
         document.getElementById('view-title').textContent = page.title;
         document.getElementById('view-kicker').textContent = page.kicker;
+        const date = document.getElementById('campaign-date');
+        date.textContent = displayDate(state.date);
+        date.dateTime = state.date;
+        document.getElementById('campaign-phase').textContent = ' · ' + periodLabel(state);
+        document.getElementById('campaign-calendar').hidden = playing && Boolean(characterDraft);
         subtitle.textContent = page.sub || '';
         subtitle.hidden = !page.sub;
         document.getElementById('world-nav').hidden = playing;
@@ -878,37 +1725,76 @@
         }
       }
 
-      function renderStats(){const control=state.sectors.reduce((a,x)=>a+x.control,0)/state.sectors.length;const active=state.people.filter(p=>p.status==='active').length;const losses=state.people.filter(p=>p.status==='fallen').length;const avgSupply=state.divisions.reduce((a,x)=>a+x.supply,0)/state.divisions.length;return`<div class="grid stats"><div class="stat"><div class="stat-label">День кампании</div><div class="stat-value">${String(state.day).padStart(2,'0')}</div><div class="stat-foot">${state.battles} завершённых столкновений</div></div><div class="stat"><div class="stat-label">Контроль Республики</div><div class="stat-value">${Math.round(control)}%</div><div class="stat-foot">Среднее по двум участкам</div></div><div class="stat"><div class="stat-label">Именной состав</div><div class="stat-value">${active}<span style="font:10px Segoe UI;color:#849080"> / ${state.people.length} в строю</span></div><div class="stat-foot">${losses} погибших · ${state.people.filter(p=>p.status==='wounded').length} раненых · ${state.people.filter(p=>p.status==='captured').length} в плену</div></div><div class="stat"><div class="stat-label">Запас снабжения</div><div class="stat-value">${Math.round(avgSupply)}%</div><div class="stat-foot">Средний показатель четырёх дивизий</div></div></div>`}
+      function periodLabel(s) {
+        if (s.phase === 'peace') return 'Мирное время';
+        if (s.phase === 'crisis') return 'Кризис у переправы';
+        if (s.phase === 'armistice') return 'Перемирие';
+        return {fighting: 'Боевые действия', lull: 'Затишье', talks: 'Переговоры'}[s.war.period];
+      }
+
+      function renderStats() {
+        const control = state.sectors.reduce((total, sector) => total + sector.control, 0) / state.sectors.length;
+        const active = state.people.filter(person => person.status === 'active').length;
+        const fallen = state.people.filter(person => person.status === 'fallen').length;
+        return `<div class="grid stats">
+          <div class="stat"><div class="stat-label">${safe(periodLabel(state))}</div>
+            <div class="stat-value">${safe(displayDate(state.date))}</div>
+            <div class="stat-foot">${state.phase === 'war' ? `День войны ${state.day}` : `${state.battles} завершённых боёв`}</div></div>
+          <div class="stat"><div class="stat-label">Контроль Республики</div>
+            <div class="stat-value">${Math.round(control)}%</div><div class="stat-foot">Среднее по двум участкам</div></div>
+          <div class="stat"><div class="stat-label">Именной состав</div>
+            <div class="stat-value">${active}</div><div class="stat-foot">В строю · погибло ${fallen}</div></div>
+          <div class="stat"><div class="stat-label">Истощение сторон</div>
+            <div class="stat-foot">Автократия ${Math.round(state.war.exhaustion.steppe)} / 100</div>
+            <div class="stat-foot">Республика ${Math.round(state.war.exhaustion.republic)} / 100</div></div>
+        </div>`;
+      }
+
       function renderCampaign() {
-        const battle = state.activeBattle;
-        if (state.day === 0) {
-          return `<section class="panel country-panel">
-            <h3>До начала войны</h3>
-            <p class="service-detail">Состав и расположение частей к началу кампании. Первые приказы появятся с мобилизацией.</p>
-          </section>${renderDivisions()}`;
-        }
-        return `${renderStats()}
+        const front = state.phase === 'war' || state.phase === 'armistice';
+        return `${front ? renderStats() : ''}
           <div class="grid split">
             <section class="grid">
-              <div class="panel map-panel">
+              ${front ? `<div class="panel map-panel">
                 <div class="map-head"><div>
                   <div class="eyebrow">${safe(state.campaignName)}</div>
-                  <h3 style="font:500 16px Georgia,serif;margin:4px 0 0">Линия фронта</h3>
+                  <h3 style="font:500 16px Georgia,serif;margin:4px 0 0">${state.phase === 'armistice' ? 'Положение на момент перемирия' : 'Линия фронта'}</h3>
                 </div></div>
                 <div class="map-body"><div class="front-line">${state.sectors.map(renderSector).join('')}</div></div>
-              </div>
+              </div>` : ''}
               ${renderDivisions()}
             </section>
             <section class="grid">
-              ${renderWorldBattle(battle)}
-              <div class="panel">
-                <div class="panel-title"><div><h3>Последние события</h3></div>
-                  <button type="button" class="inline-link" data-view="history">Вся хроника →</button>
+              ${state.activeBattle ? renderWorldBattle(state.activeBattle) : renderCampaignPeriod()}
+              ${state.events.length ? `<div class="panel">
+                <div class="panel-title"><h3>Последние события</h3>
+                  <button type="button" class="inline-link" data-view="history">Открыть хронику</button>
                 </div>
-                ${renderEventRows(state.events.slice(0,6))}
-              </div>
+                ${renderEventRows(state.events.slice(0, 7))}
+              </div>` : ''}
             </section>
           </div>`;
+      }
+
+      function renderCampaignPeriod() {
+        let paragraphs;
+        if (state.phase === 'armistice') {
+          paragraphs = [`Подписано ${displayDate(state.armistice.date)}.`, state.armistice.reason, state.armistice.terms];
+        } else if (state.war?.talks) {
+          paragraphs = [state.war.talks.reason, 'Части получили распоряжение приостановить бои.'];
+        } else if (state.phase === 'crisis') {
+          paragraphs = [state.date >= STORY_DATES.incident ?
+            'После пограничного инцидента мост закрыт. Правительства ведут переговоры.' :
+            'Автократия приостановила совместный надзор за мостом. Республика требует восстановить транзит.'];
+        } else if (state.phase === 'peace') {
+          paragraphs = ['В справочнике показаны части, предусмотренные планами мобилизации.'];
+        } else {
+          paragraphs = [state.war.period === 'lull' ? 'Соединения отдыхают и пополняют запасы.' : 'Штабы готовят следующий приказ.'];
+        }
+        return `<section class="panel country-panel">
+          <h3>${safe(periodLabel(state))}</h3>
+          ${paragraphs.map(paragraph => `<p class="service-detail">${safe(paragraph)}</p>`).join('')}
+        </section>`;
       }
 
       function renderSector(sec){const st=state.divisions.find(d=>d.sector===sec.id&&d.faction==='steppe');const rp=state.divisions.find(d=>d.sector===sec.id&&d.faction==='republic');return`<div class="sector" style="--sector-color:${sec.control>=50?FACTIONS.republic.color:FACTIONS.steppe.color}"><div class="sector-top"><div><div class="sector-name">${safe(sec.name)}</div><div class="sector-meta">${safe(sec.objective)} · <span class="terrain">⌁ ${safe(sec.terrain)}</span></div></div><span class="tag">${sec.control>58?'Республика удерживает':sec.control<42?'Автократия удерживает':'Спорный участок'}</span></div><div class="sector-control"><div class="control-bar"><div class="control-fill" style="width:${sec.control}%"></div></div><div class="control-label">Республика ${Math.round(sec.control)}% · Автократия ${100-Math.round(sec.control)}%</div></div><div class="sector-forces"><div class="force-mini"><span class="faction-stripe" style="background:${FACTIONS.steppe.color}"></span>${safe(st.name)}<small>боеспособность ${pct(st.strength)} · снабжение ${pct(st.supply)}</small></div><div class="vs">ПРОТИВ</div><div class="force-mini"><span class="faction-stripe" style="background:${FACTIONS.republic.color}"></span>${safe(rp.name)}<small>боеспособность ${pct(rp.strength)} · снабжение ${pct(rp.supply)}</small></div></div></div>`}
@@ -917,7 +1803,7 @@
         const defender = state.divisions.find(division => division.id === battle.defenderDivision);
         return `<section class="panel battle-card">
           <div class="battle-head">
-            <div><div class="eyebrow">День ${battle.day}</div><h3 class="battle-title">${safe(sectorName(state, battle.sectorId))}</h3></div>
+            <div><div class="eyebrow">${safe(displayDate(campaignDate(battle.day)))}</div><h3 class="battle-title">${safe(sectorName(state, battle.sectorId))}</h3></div>
             <span class="tag ${battle.resolved ? 'cool' : 'gold'}">${battle.resolved ? 'Бой завершён' : battle.playerScene ? 'Бой идёт' : 'Бой назначен'}</span>
           </div>
           <div class="battle-line">
@@ -935,10 +1821,18 @@
         </div><div class="grid division-grid">${state.divisions.map(divisionCard).join('')}</div></div>`;
       }
 
-      function divisionCard(d){const selected=selectedDivision===d.id;const members=state.people.filter(p=>p.divisionId===d.id);return`<article class="division-card ${selected?'selected':''}" data-action="select-division" data-id="${d.id}"><div class="division-top"><div><div class="division-name"><button type="button" class="division-title" data-action="select-division" data-id="${safe(d.id)}"><span class="faction-stripe" style="background:${FACTIONS[d.faction].color}"></span>${safe(d.name)}</button></div><div class="division-sub">${safe(d.corps)} · ${safe(sectorName(state,d.sector))}</div></div><span class="tag">${members.filter(p=>p.status==='active').length}/${members.length} в строю</span></div><div class="meter-grid">${meter('Боеспособность',d.strength)}${meter('Снабжение',d.supply)}${meter('Мораль',d.morale)}</div><div class="division-foot"><div class="roster-strip">${members.slice(0,4).map(p=>`<span class="avatar mini" title="${safe(p.name)}">${safe(initials(p.name))}</span>`).join('')}<span>${members.length} именных фигур</span></div><span>Опыт ${pct(d.experience)}</span></div></article>`}
+      function divisionCard(d){const selected=selectedDivision===d.id;const members=currentResidents().filter(p=>p.divisionId===d.id);return`<article class="division-card ${selected?'selected':''}" data-action="select-division" data-id="${d.id}"><div class="division-top"><div><div class="division-name"><button type="button" class="division-title" data-action="select-division" data-id="${safe(d.id)}"><span class="faction-stripe" style="background:${FACTIONS[d.faction].color}"></span>${safe(d.name)}</button></div><div class="division-sub">${safe(d.corps)} · ${safe(sectorName(state,d.sector))}</div></div><span class="tag">${state.day ? members.filter(p=>p.status==='active').length+'/'+members.length+' в строю' : 'План мобилизации'}</span></div><div class="meter-grid">${meter('Боеспособность',d.strength)}${meter('Снабжение',d.supply)}${meter('Мораль',d.morale)}</div><div class="division-foot"><div class="roster-strip">${members.slice(0,4).map(p=>`<span class="avatar mini" title="${safe(p.name)}">${safe(initials(p.name))}</span>`).join('')}<span>${members.length} именных фигур</span></div><span>Опыт ${pct(d.experience)}</span></div></article>`}
       function meter(label,value){return`<div><div class="meter-label"><span>${label}</span><span>${Math.round(value)}%</span></div><div class="meter"><i style="width:${value}%;background:${value<35?'#bd7566':value<60?'#b2a066':'#91a47e'}"></i></div></div>`}
-      function renderForces(){const d=state.divisions.find(x=>x.id===selectedDivision)||state.divisions[0];const people=state.people.filter(p=>p.divisionId===d.id);return`<div class="section-head"><div><h2>Боевой порядок</h2><p>Выберите дивизию, чтобы открыть структуру и именной состав.</p></div><span class="tag">${state.divisions.length} дивизии · ${state.people.length} именных персонажей</span></div><div class="grid division-grid">${state.divisions.map(x=>divisionCard(x)).join('')}</div><div class="division-detail" style="margin-top:14px"><section class="panel"><div class="panel-title"><div><div class="eyebrow">${safe(d.corps)} · ${safe(sectorName(state,d.sector))}</div><h3 style="margin-top:5px">${safe(d.name)}</h3><p>Условная численность агрегирована; поимённо показан ключевой состав кампании.</p></div><span class="tag ${d.faction==='steppe'?'warm':'cool'}">${safe(factionName(d.faction))}</span></div><div class="meter-grid" style="margin:10px 0 15px">${meter('Боеспособность',d.strength)}${meter('Снабжение',d.supply)}${meter('Мораль',d.morale)}</div><table class="roster-table"><thead><tr><th>Имя</th><th>Звание / роль</th><th>Статус</th></tr></thead><tbody>${people.map(p=>`<tr data-action="open-person" data-id="${p.id}"><td><button type="button" class="inline-link" data-action="open-person" data-id="${safe(p.id)}">${safe(p.name)}</button></td><td>${safe(p.rank)} · ${safe(p.role)}</td><td><span class="status-dot ${statusClass(p.status)}"></span>${statusLabel(p.status)}</td></tr>`).join('')}</tbody></table></section><section class="panel"><div class="panel-title"><div><div class="eyebrow">Иерархия</div><h3>Подчинение</h3><p>Демонстрационная структура для потока приказов.</p></div></div><div class="hierarchy"><div class="hierarchy-node"><strong>${safe(d.faction==='steppe'?'Ставка Автократии':'Главное командование Республики')}</strong><small>Стратегические цели и распределение резервов</small></div><div class="hierarchy-node level-1"><strong>${safe(d.corps)}</strong><small>Оперативная задача на направлении «${safe(sectorName(state,d.sector))}»</small></div><div class="hierarchy-node level-2"><strong>${safe(d.name)}</strong><small>${!state.activeBattle ? 'Ожидает мобилизации' : state.activeBattle.sectorId === d.sector && !state.activeBattle.resolved ?
+      function renderForces(){const d=state.divisions.find(x=>x.id===selectedDivision)||state.divisions[0];const people=currentResidents().filter(p=>p.divisionId===d.id);return`<div class="section-head"><div><h2>Боевой порядок</h2><p>Выберите дивизию, чтобы открыть структуру и именной состав.</p></div><span class="tag">Дивизий: ${state.divisions.length}</span></div><div class="grid division-grid">${state.divisions.map(x=>divisionCard(x)).join('')}</div><div class="division-detail" style="margin-top:14px"><section class="panel"><div class="panel-title"><div><div class="eyebrow">${safe(d.corps)} · ${safe(sectorName(state,d.sector))}</div><h3 style="margin-top:5px">${safe(d.name)}</h3><p>Условная численность агрегирована; поимённо показан ключевой состав кампании.</p></div><span class="tag ${d.faction==='steppe'?'warm':'cool'}">${safe(factionName(d.faction))}</span></div><div class="meter-grid" style="margin:10px 0 15px">${meter('Боеспособность',d.strength)}${meter('Снабжение',d.supply)}${meter('Мораль',d.morale)}</div><table class="roster-table"><thead><tr><th>Имя</th><th>Звание и роль</th><th>Статус</th></tr></thead><tbody>${people.map(p=>`<tr data-action="open-person" data-id="${p.id}"><td><button type="button" class="inline-link" data-action="open-person" data-id="${safe(p.id)}">${safe(p.name)}</button></td><td>${safe(p.rank)} · ${safe(p.role)}</td><td><span class="status-dot ${statusClass(currentStatus(p))}"></span>${statusLabel(currentStatus(p))}</td></tr>`).join('')}</tbody></table></section><section class="panel"><div class="panel-title"><div><div class="eyebrow">Иерархия</div><h3>Подчинение</h3><p>Демонстрационная структура для потока приказов.</p></div></div><div class="hierarchy"><div class="hierarchy-node"><strong>${safe(d.faction==='steppe'?'Ставка Автократии':'Главное командование Республики')}</strong><small>Стратегические цели и распределение резервов</small></div><div class="hierarchy-node level-1"><strong>${safe(d.corps)}</strong><small>Оперативная задача на направлении «${safe(sectorName(state,d.sector))}»</small></div><div class="hierarchy-node level-2"><strong>${safe(d.name)}</strong><small>${state.phase === 'armistice' ? 'Действует перемирие' : state.day === 0 ? 'План мобилизации' : state.activeBattle?.sectorId === d.sector && !state.activeBattle.resolved ?
           'Боевой приказ: подготовиться к столкновению' : 'Боевой приказ: удерживать участок и восстановить боеспособность'}</small></div>${d.regiments.map((r,i)=>`<div class="hierarchy-node level-2"><strong>${safe(r)}</strong><small>${i===0?'Передний край':i===1?'Огневая поддержка':'Инженерное обеспечение'} · подчинён дивизии</small></div>`).join('')}</div><div class="scenario-note">В этой версии иерархия задаёт контекст событий. Подробное моделирование штабов, батальонов и тыловых служб пока не включено.</div></section></div>`}
+      function currentResidents() {
+        return state.people.filter(person => !person.birthDate || person.birthDate <= state.date);
+      }
+
+      function currentStatus(person) {
+        return person.status === 'reserve' && person.age < 18 ? 'civilian' : person.status;
+      }
+
       function personFaction(person) {
         return state.divisions.find(division => division.id === person.divisionId)?.faction || person.faction;
       }
@@ -946,7 +1840,7 @@
       function renderCountries() {
         const cards = Object.entries(FACTIONS).map(([id, country]) => {
           const divisions = state.divisions.filter(division => division.faction === id);
-          const residents = state.people.filter(person => personFaction(person) === id);
+          const residents = currentResidents().filter(person => personFaction(person) === id);
           const peoples = Object.values(PEOPLES).filter(people => people.country === id);
           const knownOrigins = new Set(peoples.map(people => people.name));
           const legacyOrigins = [...new Set(residents.map(person => person.origin).filter(origin => origin && !knownOrigins.has(origin)))];
@@ -982,8 +1876,8 @@
 
       function renderPeople() {
         const query = peopleQuery.toLocaleLowerCase('ru').trim();
-        const list = state.people.filter(person =>
-          (peopleFilter === 'all' || person.status === peopleFilter) &&
+        const list = currentResidents().filter(person =>
+          (peopleFilter === 'all' || currentStatus(person) === peopleFilter) &&
           (countryFilter === 'all' || personFaction(person) === countryFilter) &&
           (originFilter === 'all' || person.origin === originFilter) &&
           [person.name, person.rank, person.role].some(value => String(value || '').toLocaleLowerCase('ru').includes(query))
@@ -991,9 +1885,10 @@
         const person = list.find(item => item.id === selectedPerson) || list[0];
         const statuses = [
           ['all', 'Все статусы'], ['active', 'В строю'], ['wounded', 'Ранены'],
-          ['captured', 'В плену'], ['fallen', 'Погибшие'], ['civilian', 'Гражданские']
+          ['captured', 'В плену'], ['fallen', 'Погибшие'], ['civilian', 'Гражданские'],
+          ['reserve', 'В резерве'], ['demobilized', 'Демобилизованные']
         ];
-        const origins = [...new Set(state.people
+        const origins = [...new Set(currentResidents()
           .filter(item => countryFilter === 'all' || personFaction(item) === countryFilter)
           .map(item => item.origin))];
         if (originFilter !== 'all' && !origins.includes(originFilter)) origins.push(originFilter);
@@ -1019,7 +1914,7 @@
             ${list.length ? list.map(item => `<button type="button" class="person-row ${item.id === person.id ? 'selected' : ''}" data-action="select-person" data-id="${safe(item.id)}">
               <span class="avatar">${safe(initials(item.name))}</span>
               <span><span class="person-name">${safe(item.name)}${item.id === state.playerId ? ' · игрок' : ''}</span><span class="person-meta">${safe(item.rank)} · ${safe(item.role)} · ${safe(factionName(personFaction(item)))}</span></span>
-              <span class="person-status"><span class="status-dot ${safe(statusClass(item.status))}"></span>${safe(statusLabel(item.status))}</span>
+              <span class="person-status"><span class="status-dot ${safe(statusClass(currentStatus(item)))}"></span>${safe(statusLabel(currentStatus(item)))}</span>
             </button>`).join('') : '<div class="empty">По этому фильтру никого нет.</div>'}
           </div>
           ${person ? renderPersonDetail(person) : ''}
@@ -1038,13 +1933,15 @@
             <div class="fact"><small>Страна</small><span>${safe(factionName(personFaction(person)))}</span></div>
             <div class="fact"><small>Народ / происхождение</small><span>${safe(person.origin)}</span></div>
             ${person.birthRegion ? `<div class="fact"><small>Место рождения</small><span>${safe(person.birthRegion)}</span></div>` : ''}
-            <div class="fact"><small>Возраст</small><span>${safe(person.age)}</span></div>
+            <div class="fact"><small>${person.status === 'fallen' ? 'Возраст на момент гибели' : 'Возраст'}</small><span>${safe(person.age)}</span></div>
+            ${person.birthDate ? `<div class="fact"><small>Дата рождения</small><span>${safe(displayDate(person.birthDate))}</span></div>` : ''}
+            ${person.deathDate ? `<div class="fact"><small>Дата гибели</small><span>${safe(displayDate(person.deathDate))}</span></div>` : ''}
             <div class="fact"><small>Соединение</small><span>${safe(division?.name || '—')}</span></div>
             <div class="fact"><small>Подразделение</small><span>${safe(person.regiment || '—')}</span></div>
             ${person.trait ? `<div class="fact"><small>Черта</small><span>${safe(person.trait)}</span></div>` : ''}
             ${person.background ? `<div class="fact"><small>До службы</small><span>${safe(person.background)}</span></div>` : ''}
             <div class="fact"><small>Боёв</small><span>${person.battles}</span></div>
-            <div class="fact"><small>Статус</small><span class="status-pill ${safe(statusClass(person.status))}">${safe(statusLabel(person.status))}</span></div>
+            <div class="fact"><small>Статус</small><span class="status-pill ${safe(statusClass(currentStatus(person)))}">${safe(statusLabel(currentStatus(person)))}</span></div>
           </div>
           ${biography?.length ? `<div class="timeline"><h4>Биография от рождения</h4>${renderLifeJournal(biography)}</div>` : ''}
           <div class="timeline"><h4>Личный журнал</h4>
@@ -1060,64 +1957,74 @@
         return `В бою на участке «${location}» перевес остался за противником.`;
       }
 
+      function battleSceneMoment(battle, division) {
+        const card = currentScene(battle);
+        if (!card) return {
+          title: 'Боевой приказ',
+          text: `Твоя часть ${battle.attackerDivision === division.id ? 'готовится к наступлению' : 'готовится к обороне'} у участка «${sectorName(state, battle.sectorId)}». Ты идёшь вместе с ней.`,
+          actions: [{id: 'enter-battle', label: 'Выступить с частью'}]
+        };
+        const scene = battle.playerScene;
+        const comrade = state.people.find(person => person.id === scene.comradeId);
+        return {
+          title: card.title,
+          text: card.text.replace('{comrade}', comrade?.name || 'Один из товарищей'),
+          context: `Бой · эпизод ${scene.answers.length + 1} из ${scene.cards.length}`,
+          actions: battleSceneActions(card)
+        };
+      }
+
       function renderPlayerMoment(person, division) {
         const battle = state.activeBattle;
         const advance = {id: 'next-day', label: 'Следующий день'};
-        const previous = battle.playerResult?.personId === person.id ? battle.playerResult : null;
+        const canContinue = state.phase === 'war' && person.status === 'fallen' && availableSoldiers(state).length;
+        const previous = battle?.playerResult?.personId === person.id ? battle.playerResult : null;
         if (previous && PERSON_OUTCOMES[previous.outcome]) {
-          const order = PERSON_OUTCOMES[previous.outcome];
-          const actions = [advance];
-          if (person.status === 'fallen' && availableSoldiers(state).length) {
-            actions.unshift({id: 'another-soldier', label: 'Продолжить другим бойцом'});
-          }
-          return {...order, text: [order.text, previous.note].filter(Boolean).join(' '), report: localBattleReport(battle, division), actions};
+          const result = PERSON_OUTCOMES[previous.outcome];
+          const actions = canContinue ? [{id: 'another-soldier', label: 'Продолжить другим бойцом'}, advance] : [advance];
+          return {...result, text: [result.text, previous.note].filter(Boolean).join(' '), report: localBattleReport(battle, division), actions};
         }
         if (person.status === 'fallen') {
-          const actions = availableSoldiers(state).length ?
-            [{id: 'another-soldier', label: 'Продолжить другим бойцом'}, advance] : [advance];
-          return {title: 'Твоя служба закончилась', text: 'Ты погиб в бою. Кампания продолжается.', actions};
-        }
-        if (person.status === 'wounded') {
-          return {title: 'Ты в госпитале', text: `Ожидаемое возвращение в часть — день ${person.recoverDay}.`, actions: [advance]};
-        }
-        if (person.status === 'captured') {
-          return {title: 'Ты в плену', text: 'Ты ждёшь обмена пленными. В это время твоя часть остаётся на фронте.', actions: [advance]};
-        }
-        const recovery = person.history[0];
-        if (previous?.outcome === 'skipped') {
-          return {title: 'Ты остался при части', text: 'Подразделение уже вернулось. Поступило донесение о бое.', report: localBattleReport(battle, division), actions: [advance]};
-        }
-        if (currentPlayerOrder()) {
-          const location = sectorName(state, battle.sectorId);
-          const comrade = battle.playerScene?.personId === person.id &&
-            state.people.find(candidate => candidate.id === battle.playerScene.comradeId);
-          if (comrade) {
-            return {
-              title: 'Товарищ отстал',
-              text: `Под конец боя ${comrade.name} отстал от остальных. Твоя группа уже собирается уходить.`,
-              actions: [
-                {id: 'battle-choice', choice: 'help', label: 'Остаться и помочь', hint: 'Товарищу это даст больше шансов вернуться. Твой риск выше.'},
-                {id: 'battle-choice', choice: 'leave', label: 'Уйти со своей группой'}
-              ]
-            };
-          }
-          const text = battle.attackerDivision === division.id ?
-            `Твоё подразделение готовится к наступлению на участке «${location}».` :
-            `Твоё подразделение готовится оборонять участок «${location}».`;
+          const actions = [];
+          if (canContinue) actions.push({id: 'another-soldier', label: 'Продолжить другим бойцом'});
+          if (state.phase === 'war') actions.push(advance);
           return {
-            title: recovery?.type === 'recovery' && recovery.day === state.day ? 'Ты в строю. Получен приказ' : 'Получен приказ',
-            text,
-            actions: [{id: 'enter-battle', label: 'Участвовать в бою'}, {id: 'stay', label: 'Остаться при части'}]
+            title: 'Твоя служба закончилась',
+            text: state.phase === 'war' ? 'Ты погиб в бою. Кампания продолжается.' : 'Ты погиб до перемирия. Твоя история осталась в хронике.',
+            actions
           };
         }
-        if (recovery?.type === 'recovery' && recovery.day === state.day) {
-          return {title: 'Ты снова в строю', text: recovery.text, actions: [advance]};
+        if (person.status === 'wounded' || person.status === 'captured') {
+          const moment = recoveryMoment(person);
+          return {...moment, actions: moment.actions.map(action => ({...action, hint: choiceHint(action)}))};
         }
+        if (state.phase === 'armistice') {
+          return {title: 'Перемирие подписано', text: state.armistice.terms,
+            context: `Выдача документов · ${displayDate(campaignDate(state.armistice.demobilizationDay))}`,
+            actions: [advance]};
+        }
+        if (currentPlayerOrder()) return battleSceneMoment(battle, division);
+        if (previous?.outcome === 'skipped') {
+          return {title: 'Донесение о бое', text: 'Подразделение вернулось в расположение части.',
+            report: localBattleReport(battle, division), actions: [advance]};
+        }
+        const scene = dutyScene(person);
+        const recovery = person.history[0];
         return {
-          title: 'День при части',
-          text: 'Для тебя новых приказов пока нет. День можно провести в расположении части.',
-          actions: [{id: 'next-day', label: 'Провести день при части'}]
+          title: scene.title,
+          text: recovery?.type === 'recovery' && recovery.day === state.day ? `${recovery.text} ${scene.text}` : scene.text,
+          context: state.war.period === 'talks' ? 'На фронте начались переговоры' :
+            state.war.period === 'lull' ? 'Затишье на фронте' : 'День при части',
+          actions: scene.choices.map(choice => ({id: 'duty-choice', choice: choice.id, label: choice.label, hint: choiceHint(choice)}))
         };
+      }
+
+      function actionButtons(actions) {
+        if (!actions.length) return '';
+        return `<div class="service-controls moment-actions">${actions.map((action, index) => `<div>
+          <button type="button" class="button ${index === 0 ? 'primary' : ''}" data-action="${safe(action.id)}"${action.choice ? ` data-choice="${safe(action.choice)}"` : ''}>${safe(action.label)}</button>
+          ${action.hint ? `<span>${safe(action.hint)}</span>` : ''}
+        </div>`).join('')}</div>`;
       }
 
       function characterOption(value, label, selected) {
@@ -1157,38 +2064,59 @@
 
       function renderLifeJournal(events) {
         return renderEventRows(events.map(event => ({
-          timeLabel: event.day ? `День ${event.day}` : event.age ? `Возраст ${event.age}` : 'Рождение',
+          date: event.date || (event.day ? campaignDate(event.day) : null),
+          timeLabel: event.age ? `Возраст ${event.age}` : 'Рождение',
           text: event.title,
           sub: event.text
         })));
       }
 
+      function journalMarkup(person) {
+        const personal = person.history.length ?
+          `<section class="panel service-log">
+            <div class="panel-title"><h3>Личный журнал</h3></div>
+            ${renderEventRows(person.history.slice(0, 6))}
+            ${person.history.length > 6 ? `<details><summary>Более ранние записи</summary>${renderEventRows(person.history.slice(6))}</details>` : ''}
+          </section>` : '';
+        const biography = person.life?.events.length ? `<details class="panel service-log">
+          <summary>Биография до назначения</summary>
+          ${renderLifeJournal(person.life.events)}
+        </details>` : '';
+        return personal + biography;
+      }
+
+      function renderPlayerIdentity(person, division = null) {
+        const {birthRegion, civilian, service} = person;
+        return `<aside class="panel service-person">
+          <div class="service-identity">
+            <div class="portrait" aria-hidden="true">${safe(initials(person.name))}</div>
+            <div><h3>${safe(person.name)}</h3><p>${safe(factionName(personFaction(person)))}${person.origin ? ` · ${safe(person.origin)}` : ''}</p></div>
+          </div>
+          <dl class="service-facts">
+            ${person.birthDate ? `<div><dt>Родился</dt><dd>${safe(displayDate(person.birthDate))}${birthRegion ? ` · ${safe(birthRegion)}` : ''}</dd></div>` : ''}
+            <div><dt>Возраст</dt><dd>${person.age}</dd></div>
+            ${person.status === 'civilian' ? '' : `<div><dt>${person.status === 'demobilized' ? 'Последняя служба' : 'Должность'}</dt><dd>${safe(person.rank)} · ${safe(person.role)}</dd></div>`}
+            ${division ? `<div><dt>Часть</dt><dd>${safe(division.name)}<br>${safe(person.regiment)}</dd></div>` : ''}
+            ${division || person.battles ? `<div><dt>Участие в боях</dt><dd>${person.battles}</dd></div>` : ''}
+            ${service && division ? `<div><dt>Состояние</dt><dd>Усталость ${service.fatigue} / 8 · доверие ${service.trust} / 8</dd></div>` : ''}
+            ${civilian && !division ? `<div><dt>Место жительства</dt><dd>${safe(civilian.residence)}</dd></div>
+              <div><dt>Дела дома</dt><dd>Накопления ${civilian.savings} · связи ${civilian.ties} / 8</dd></div>` : ''}
+          </dl>
+          <span class="status-pill ${safe(statusClass(person.status))}">${safe(statusLabel(person.status))}</span>
+        </aside>`;
+      }
+
       function renderCivilian(person) {
         const moment = civilianMoment(person);
-        const when = state.day > 0 ? `День ${state.day} войны` : person.age ? `Возраст ${person.age}` : 'Рождение';
         return `<div class="service-page ${safe(person.faction)}">
           <div class="service-layout">
             <section class="service-moment">
-              <div class="service-place"><span>${safe(when)}</span><span aria-hidden="true">/</span><span>${safe(person.birthRegion)}</span></div>
+              <div class="service-place">${safe(person.civilian.residence)}</div>
               <h2 id="service-heading" tabindex="-1">${safe(moment.title)}</h2>
               ${moment.text ? `<p class="service-story">${safe(moment.text)}</p>` : ''}
-              <div class="service-controls civilian-controls">
-                ${moment.actions.map((action, index) => `<div>
-                  <button type="button" class="button ${index === 0 ? 'primary' : ''}" data-action="life-choice" data-choice="${safe(action.id)}">${safe(action.label)}</button>
-                  ${action.hint ? `<p class="service-detail">${safe(action.hint)}</p>` : ''}
-                </div>`).join('')}
-              </div>
+              ${actionButtons(moment.actions.map(action => ({id: 'life-choice', choice: action.id, label: action.label, hint: action.hint})))}
             </section>
-            <aside class="panel service-person">
-              <div class="service-identity"><div class="portrait" aria-hidden="true">${safe(initials(person.name))}</div>
-                <div><h3>${safe(person.name)}</h3><p>${safe(factionName(person.faction))} · ${safe(person.origin)}</p></div>
-              </div>
-              <dl class="service-facts">
-                <div><dt>Место рождения</dt><dd>${safe(person.birthRegion)}</dd></div>
-                <div><dt>Возраст</dt><dd>${person.age}</dd></div>
-              </dl>
-              <span class="status-pill civilian">Гражданский</span>
-            </aside>
+            ${renderPlayerIdentity(person)}
           </div>
           <section class="panel service-log">
             <div class="panel-title"><h3>Биография</h3></div>
@@ -1197,21 +2125,37 @@
         </div>`;
       }
 
+      function renderPostwar(person) {
+        const moment = postwarMoment(person);
+        return `<div class="service-page ${safe(person.faction)}">
+          <div class="service-layout">
+            <section class="service-moment">
+              <div class="service-place">Мирная жизнь · ${safe(person.civilian.residence)}</div>
+              <h2 id="service-heading" tabindex="-1">${safe(moment.title)}</h2>
+              <p class="service-story">${safe(moment.text)}</p>
+              ${actionButtons(moment.actions.map(action => ({id: 'postwar-choice', choice: action.id, label: action.label, hint: action.hint})))}
+            </section>
+            ${renderPlayerIdentity(person)}
+          </div>
+          ${journalMarkup(person)}
+        </div>`;
+      }
+
       function renderPlayer() {
         if (characterDraft) return renderCharacterCreator();
         const person = getPlayer();
+        if (person?.status === 'demobilized' && person.postwar) return renderPostwar(person);
         if (person?.life && person.status === 'civilian') return renderCivilian(person);
         const division = person && state.divisions.find(item => item.id === person.divisionId);
         if (!person || !division) {
           return `<div class="service-page"><section class="service-moment">
-            <div class="service-place">День ${state.day}</div>
-            <h2 id="service-heading" tabindex="-1">Свободных бойцов пока нет</h2>
-            <p class="service-story">Соединения продолжают действовать. Со временем часть раненых и пленных может вернуться в строй.</p>
-            <div class="service-controls"><button type="button" class="button primary" data-action="next-day">Следующий день</button></div>
+            <h2 id="service-heading" tabindex="-1">${state.phase === 'armistice' ? 'Кампания завершена' : 'Свободных бойцов пока нет'}</h2>
+            <p class="service-story">${state.phase === 'armistice' ? safe(state.armistice.terms) :
+              'Часть раненых и пленных может вернуться в строй.'}</p>
+            ${state.phase === 'war' ? actionButtons([{id: 'next-day', label: 'Следующий день'}]) : ''}
           </section></div>`;
         }
         const moment = renderPlayerMoment(person, division);
-        const status = statusLabel(person.status);
         let place = sectorName(state, division.sector);
         if (person.status === 'wounded') place = 'Госпиталь';
         if (person.status === 'captured') place = 'В плену';
@@ -1219,48 +2163,49 @@
         return `<div class="service-page ${division.faction}">
           <div class="service-layout">
             <section class="service-moment">
-              <div class="service-place"><span>День ${state.day}</span><span aria-hidden="true">/</span><span>${safe(place)}</span></div>
+              <div class="service-place"><span>${safe(place)}</span>${moment.context ? `<span aria-hidden="true">·</span><span>${safe(moment.context)}</span>` : ''}</div>
               <h2 id="service-heading" tabindex="-1">${safe(moment.title)}</h2>
               <p class="service-story">${safe(moment.text)}</p>
               ${moment.report ? `<dl class="service-result"><dt>Донесение о бое</dt><dd>${safe(moment.report)}</dd></dl>` : ''}
-              <div class="service-controls">${moment.actions.map((action, index) => `<button type="button" class="button ${index === 0 ? 'primary' : ''}" data-action="${action.id}"${action.choice ? ` data-choice="${action.choice}"` : ''}>${safe(action.label)}</button>`).join('')}</div>
-              ${moment.actions[0]?.hint ? `<p class="service-detail">${safe(moment.actions[0].hint)}</p>` : ''}
+              ${actionButtons(moment.actions)}
             </section>
-            <aside class="panel service-person">
-              <div class="service-identity">
-                <div class="portrait" aria-hidden="true">${safe(initials(person.name))}</div>
-                <div><h3>${safe(person.name)}</h3><p>${safe(person.rank)} · ${safe(person.role)}</p></div>
-              </div>
-              <dl class="service-facts">
-                <div><dt>Соединение</dt><dd>${safe(division.name)}</dd></div>
-                <div><dt>Подразделение</dt><dd>${safe(person.regiment)}</dd></div>
-                <div><dt>Страна</dt><dd>${safe(factionName(division.faction))}</dd></div>
-                ${person.peopleId ? `<div><dt>Народ</dt><dd>${safe(person.origin)}</dd></div>` : ''}
-                <div><dt>Боёв</dt><dd>${person.battles}</dd></div>
-              </dl>
-              <span class="status-pill ${safe(statusClass(person.status))}">${safe(status)}</span>
-              ${person.background ? `<p class="service-detail">${safe(person.background.charAt(0).toUpperCase() + person.background.slice(1).replace(/\.$/, ''))}.</p>` : ''}
-            </aside>
+            ${renderPlayerIdentity(person, division)}
           </div>
-          <section class="panel service-log">
-            <div class="panel-title"><div><h3>Личный журнал</h3></div></div>
-            ${renderEventRows(person.history.slice(0,6))}
-            ${person.history.length > 6 ? `<details><summary>Более ранние записи</summary>${renderEventRows(person.history.slice(6))}</details>` : ''}
-          </section>
-          ${person.life?.events.length ? `<details class="panel service-log">
-            <summary>Биография до назначения</summary>
-            ${renderLifeJournal(person.life.events)}
-          </details>` : ''}
+          ${journalMarkup(person)}
         </div>`;
       }
 
-      function renderHistory(){const list=state.events.filter(e=>eventFilter==='all'||(eventFilter==='battle'?e.type==='battle':eventFilter==='fate'?e.type==='fate'||e.type==='fallen':e.type==='command'));return`<div class="section-head"><div><h2>Хроника военных действий</h2><p>События кампании и изменения в судьбах именного состава.</p></div><div class="history-tools"><select id="event-filter" class="filter-select"><option value="all" ${eventFilter==='all'?'selected':''}>Все записи</option><option value="battle" ${eventFilter==='battle'?'selected':''}>Бои</option><option value="fate" ${eventFilter==='fate'?'selected':''}>Судьбы людей</option><option value="command" ${eventFilter==='command'?'selected':''}>Приказы</option></select><span class="tag">${list.length} записей</span></div></div><div class="panel history-list">${list.length?renderEventRows(list):'<div class="empty">В хронике пока нет записей.</div>'}</div><div class="scenario-note">Заметка: личные события также находятся в карточке каждого персонажа. Экспорт кампании сохраняет хронику целиком.</div>`}
+      function renderHistory() {
+        const entries = state.events.filter(event => eventFilter === 'all' || event.type === eventFilter ||
+          (eventFilter === 'fate' && event.type === 'fallen'));
+        const filters = [
+          ['all', 'Все записи'],
+          ['politics', 'Кризис и переговоры'],
+          ['command', 'Приказы и затишья'],
+          ['battle', 'Бои'],
+          ['fate', 'Судьбы людей']
+        ];
+        return `<div class="section-head">
+          <div class="history-tools">
+            <select id="event-filter" class="filter-select" aria-label="Вид событий">
+              ${filters.map(([id, label]) => characterOption(id, label, eventFilter)).join('')}
+            </select>
+            <span class="tag">Записей: ${entries.length}</span>
+          </div>
+        </div>
+        <div class="panel history-list">${entries.length ? renderEventRows(entries) :
+          '<div class="empty">Подходящих записей пока нет.</div>'}</div>`;
+      }
+
       function renderEventRows(entries) {
-        return `<div class="event-list">${entries.map(entry => `<div class="event-row">
-          <div class="event-day">${safe(entry.timeLabel || 'День ' + entry.day)}</div>
-          <span class="event-marker ${eventType(entry.type)}" aria-hidden="true"></span>
-          <div><div class="event-text">${safe(entry.text)}</div>${entry.sub ? `<div class="event-sub">${safe(entry.sub)}</div>` : ''}</div>
-        </div>`).join('')}</div>`;
+        return `<div class="event-list">${entries.map(entry => {
+          const date = entry.date || (entry.day > 0 ? campaignDate(entry.day) : null);
+          return `<div class="event-row">
+            <div class="event-day">${date ? `<time datetime="${safe(date)}">${safe(displayDate(date))}</time>` : safe(entry.timeLabel || 'До войны')}</div>
+            <span class="event-marker ${eventType(entry.type)}" aria-hidden="true"></span>
+            <div><div class="event-text">${safe(entry.text)}</div>${entry.sub ? `<div class="event-sub">${safe(entry.sub)}</div>` : ''}</div>
+          </div>`;
+        }).join('')}</div>`;
       }
 
       function toast(text) {
@@ -1349,7 +2294,9 @@
             case 'life-choice': takeCivilianDecision(choice); break;
             case 'enter-battle': enterBattle(); break;
             case 'battle-choice': finishBattle(choice); break;
-            case 'stay': stayWithUnit(); break;
+            case 'duty-choice': takeDutyDecision(choice); break;
+            case 'postwar-choice': takePostwarDecision(choice); break;
+            case 'recovery-choice': takeRecoveryDecision(choice); break;
             case 'next-day': nextPlayerDay(); break;
             case 'another-soldier': takeAnotherSoldier(); break;
           }
