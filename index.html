@@ -97,6 +97,48 @@
     .event-marker.politics{background:#a6a3bd}
     .status-pill.demobilized,.status-pill.reserve{color:#d3c99c;border-color:#68603d}
     @media (max-width:520px){.moment-actions>div{flex:1 1 100%}}
+
+    .player-sidebar{min-width:0;display:grid;gap:14px}
+    .condition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0;margin:0;border-bottom:1px solid var(--line)}
+    .condition-grid div{min-width:0}
+    .condition-grid dt{font-size:.78rem;color:#adb7a8}
+    .condition-grid dd{font-size:.9rem;font-weight:600;margin:3px 0 0;overflow-wrap:anywhere}
+    .condition-level-0{color:#d5e2cd}.condition-level-1{color:#e5d8af}.condition-level-2{color:#ecc288}.condition-level-3{color:#f0a99b}
+    .connection-panel,.activity-panel,.press-panel{padding:16px 19px}
+    .connection-panel{scroll-margin-top:8rem}
+    .connection-panel h3,.activity-panel h3,.press-panel h3{font:500 18px/1.2 Georgia,serif;margin:0 0 11px}
+    .connection-list{list-style:none;margin:0;padding:0}
+    .connection-row{border-top:1px solid var(--line);padding:10px 0 0;margin:0 0 10px;min-width:0}
+    .connection-list li:last-child{margin-bottom:0}
+    .connection-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 8px;flex-wrap:wrap}
+    .connection-link{padding:0;border:0;background:transparent;color:#eee2b9;font-size:.92rem;font-weight:600;line-height:1.4;text-align:left;overflow-wrap:anywhere}
+    .connection-link:hover{text-decoration:underline}
+    .connection-row .status-pill{font-size:.68rem;flex-shrink:0}
+    .connection-type{margin:4px 0;color:#c8cdbd;font-size:.79rem}
+    .connection-type.friendly{color:#bfd9b3}.connection-type.strained{color:#e4a29a}
+    .connection-story{margin:0;color:#aab3a4;font-size:.79rem;line-height:1.4}
+    .connection-more,.press-panel details{margin-top:14px}
+    .connection-more summary,.press-panel summary{cursor:pointer;color:#dfcca0;font-size:.83rem;margin:0 0 8px}
+    .activity-panel,.press-panel{margin-top:14px}
+    .activity-panel .service-controls{margin-top:0}
+    .activity-panel .button{background:#252d24;color:#dce0d2;border-color:#424d40}
+    .activity-panel .button:hover{border-color:#758067;background:#30392d}
+    .press-link{display:flex;align-items:baseline;gap:10px;max-width:100%;width:100%;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;color:#eee2b9;text-align:left;font-size:.88rem}
+    .press-link:hover{text-decoration:underline}
+    .press-date{font-size:.75rem;color:#adb7a8;white-space:nowrap}
+    .paper-dialog{color-scheme:light;width:min(35rem,calc(100% - 2rem));max-height:85dvh;padding:0;border:1px solid #897751;border-radius:4px;color:#2b2416;background:#efe3c4;box-shadow:0 20px 65px #0009}
+    .paper-dialog::backdrop{background:#101510c4}
+    .paper-sheet{padding:clamp(18px,5vw,34px);background:linear-gradient(145deg,#f6ecd2,#ece0bf)}
+    .paper-masthead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:3px double #817053;padding-bottom:6px;font-family:Georgia,serif}
+    .paper-masthead strong{font-size:1.03rem}
+    .paper-masthead time{font-size:.8rem}
+    .paper-sheet h2{font:700 clamp(25px,5vw,34px)/1.1 Georgia,serif;margin:14px 0 10px}
+    .paper-sheet p{font:1rem/1.55 Georgia,serif;margin:0 0 18px}
+    .paper-sheet button{padding:8px 12px;border:1px solid #74654a;background:#f5ebd1;color:#332a1b;border-radius:4px}
+    .paper-sheet button:hover{background:#e5d6b4}
+    .paper-sheet button:focus-visible{outline:2px solid #654c2a}
+    .person-link-back{margin-top:10px;font-size:.78rem}
+    @media(max-width:520px){.activity-panel .moment-actions>div{flex:1 1 100%}.connection-heading{align-items:center}}
   </style>
 </head>
 <body>
@@ -125,6 +167,7 @@
           <p class="calendar" id="campaign-calendar"><time id="campaign-date"></time><span id="campaign-phase"></span></p>
         </div>
         <div class="top-actions player-actions" id="player-actions">
+          <button type="button" class="button ghost" id="contacts-shortcut" data-action="jump-contacts" aria-controls="player-contacts" hidden>Знакомые</button>
           <button type="button" class="button ghost" data-action="new-campaign">Новая кампания</button>
         </div>
         <div class="top-actions" id="world-actions" hidden>
@@ -135,6 +178,14 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
+  <dialog id="paper-dialog" class="paper-dialog" aria-labelledby="paper-headline">
+    <article class="paper-sheet">
+      <header class="paper-masthead"><strong id="paper-name"></strong><time id="paper-date"></time></header>
+      <h2 id="paper-headline"></h2>
+      <p id="paper-body"></p>
+      <form method="dialog"><button type="submit" autofocus>Закрыть</button></form>
+    </article>
+  </dialog>
   <script>
     (()=>{
       const STORAGE_KEY='orbat-campaign-lab-v1';
@@ -364,7 +415,7 @@
           choices: [
             {id: 'check-others', label: 'Узнать, кто из своих остался', trust: 1, fatigue: 1, journal: 'Проверил, кто остался рядом.'},
             {id: 'catch-breath', label: 'Перевести дух', fatigue: -1, journal: 'Воспользовался паузой, чтобы прийти в себя.'},
-            {id: 'listen', label: 'Остаться рядом с командиром', merit: .05, journal: 'Остался рядом с командиром, пока ждали распоряжений.'}
+            {id: 'listen', label: 'Остаться рядом со старшим', merit: .05, journal: 'Остался рядом с командиром, пока ждали распоряжений.'}
           ]
         },
         grenade: {
@@ -551,6 +602,341 @@
         }
       ];
 
+
+
+
+      const SPECIALTY_ORDERS = {
+        gunner: {
+          roles: ['пулемётчик'], title: 'Выход с расчётом', task: 'Твой расчёт идёт с частью. Старший просит оставаться рядом со своим напарником.',
+          stages: [['crew-load'], ['shelter', 'straggler'], ['crew-end']], result: 'crew', field: true
+        },
+        medical: {
+          roles: ['санитар'], title: 'Приказ санитару', task: 'Нужно помочь принять и передать раненых после боя.',
+          stages: [['medical-list'], ['medical-handoff', 'medical-company'], ['medical-end']], result: 'care', field: true
+        },
+        driver: {
+          roles: ['водитель'], title: 'Рейс для части', task: 'Тебя включили в рейс. В машине имущество части, на обратную дорогу уже просят места.',
+          stages: [['driver-load'], ['driver-delay', 'driver-return'], ['driver-report']], result: 'supplies', field: true
+        },
+        mechanic: {
+          roles: ['механик'], title: 'Задание ремонтной группе', task: 'После боя часть рассчитывает снова получить исправное имущество. Тебе предстоит принять то, что вернут.',
+          stages: [['mechanic-list'], ['mechanic-queue', 'mechanic-spares'], ['mechanic-handoff']], result: 'readiness'
+        },
+        signals: {
+          roles: ['связист', 'радист', 'офицер связи'],
+          title: 'Дежурство на связи', task: 'Во время боя подразделения присылают донесения. Твоя задача — разобрать, что известно и чего ещё ждут.',
+          stages: [['signals-register'], ['signals-conflict', 'signals-silence'], ['signals-summary']], result: 'coordination'
+        },
+        engineering: {
+          roles: ['сапёр', 'инженер'], title: 'Работа при инженерной роте', task: 'Подразделение должно принять повреждённое имущество и отметить, где из-за боя прервалась обычная работа.',
+          stages: [['engineer-inspect'], ['engineer-priority'], ['engineer-handoff']], result: 'readiness', field: true
+        },
+        battery: {
+          roles: ['артиллерист'], title: 'Наряд при артиллерийской группе', task: 'Тебе велено оставаться с расчётом. До конца смены нужно принять имущество и записать, что к вечеру вышло из строя.',
+          stages: [['battery-check'], ['battery-material'], ['battery-end']], result: 'supplies'
+        },
+        observation: {
+          roles: ['разведчик', 'артиллерийский наблюдатель'], title: 'Сведения для части', task: 'Тебя ждут с донесением о том, что происходило в округе в день боя.',
+          stages: [['observer-ask'], ['observer-doubt'], ['observer-report']], result: 'coordination', field: true
+        },
+        staff: {
+          roles: ['командир дивизии', 'начальник штаба', 'заместитель по снабжению', 'командир роты'],
+          title: 'Дежурство в штабе', task: 'Из подразделений идут сведения о бое и списки выбывших. К концу дня часть должна получить общую сводку.',
+          stages: [['staff-roster'], ['staff-families'], ['staff-summary']], result: 'coordination'
+        }
+      };
+
+      const SPECIALTY_SCENES = {
+        'staff-roster': {
+          title: 'Состав частей меняется на глазах',
+          text: 'В штабе сверяют списки. Несколько бойцов числятся сразу в двух местах, а из госпиталя уже прислали уточнения.',
+          choices: [
+            {id: 'amend', label: 'Сверить списки со штабом и госпиталем', work: 2, fatigue: 1, journal: 'Уточнил, кто числится в частях и кто уже в госпитале.'},
+            {id: 'mark', label: 'Отметить спорные записи для проверки', work: 1, journal: 'Пометил спорные записи и передал их в канцелярию.'}
+          ]
+        },
+        'staff-families': {
+          title: 'Письма ждут ответа',
+          text: 'У канцелярии скопились запросы от родных. В некоторых семьях всё ещё ждут писем с фронта.',
+          choices: [
+            {id: 'check', label: 'Уточнить сведения для родных', work: 2, fatigue: 2, journal: 'Сверил сведения, которые можно передать родным.'},
+            {id: 'pass', label: 'Распределить письма между писарями', work: 1, trust: 1, journal: 'Передал письма писарям, которые знали эти подразделения.'}
+          ]
+        },
+        'staff-summary': {
+          title: 'Вечерний разбор',
+          text: 'На столе остались список людей и отчёт о состоянии частей. Утром они понадобятся дежурному.',
+          choices: [
+            {id: 'compile', label: 'Свести записи для дежурного', work: 1, fatigue: 1, journal: 'Подготовил сводку для следующего дежурного.'},
+            {id: 'rest', label: 'Передать документы сменщику', fatigue: -2, journal: 'Передал штабные записи сменщику.'}
+          ]
+        },
+        'crew-load': {
+          title: 'Работа на двоих',
+          text: 'До выхода твой напарник говорит, что уже выбился из сил. Он не хочет просить помощи у старшего.',
+          choices: [
+            {id: 'share', label: 'Взять часть его вещей', trust: 2, work: 2, fatigue: 2, journal: 'Взял часть вещей у уставшего напарника.'},
+            {id: 'tell', label: 'Попросить смену для напарника', work: 1, trust: 1, journal: 'Попросил о смене для напарника.'},
+            {id: 'wait', label: 'Остаться с ним до выхода', stress: -1, journal: 'Остался рядом с напарником до выхода.'}
+          ]
+        },
+        'crew-end': {
+          title: 'После выхода',
+          text: 'Часть возвращается. Нужно узнать, все ли добрались, и кому нужны отдых и помощь.',
+          choices: [
+            {id: 'check', label: 'Узнать, кто вернулся', work: 2, trust: 1, fatigue: 1, journal: 'Проверил, кто из расчёта вернулся.'},
+            {id: 'rest', label: 'Дать напарнику и себе отдохнуть', work: 1, fatigue: -2, journal: 'Отдохнул вместе с напарником.'}
+          ]
+        },
+        'medical-list': {
+          title: 'Первые раненые',
+          text: 'Смена началась с путаницы в списках. Одни люди знают только имена, другие — только номера подразделений.',
+          choices: [
+            {id: 'identify', label: 'Уточнить имена и части', followUp: 'medical-handoff', work: 1, fatigue: 1, journal: 'Уточнил данные о раненых для госпиталя.'},
+            {id: 'listen', label: 'Побыть рядом с теми, кто ждёт', followUp: 'medical-company', trust: 2, stress: -1, journal: 'Побыл рядом с ожидавшими.'},
+            {id: 'delegate', label: 'Передать записи сменщику', fatigue: -1, journal: 'Передал списки сменщику.'}
+          ]
+        },
+        'medical-handoff': {
+          title: 'Мест не хватает',
+          text: 'В госпиталь готовы принять только часть людей. Другим нужно помочь дождаться следующего рейса.',
+          choices: [
+            {id: 'handoff', label: 'Остаться до передачи раненых', work: 2, fatigue: 2, journal: 'Дождался передачи раненых в госпиталь.'},
+            {id: 'write', label: 'Записать, кому нужно сообщить домой', work: 1, trust: 1, journal: 'Собрал адреса близких для писем.'},
+            {id: 'rest', label: 'Смениться и передохнуть', fatigue: -2, stress: -1, journal: 'Взял паузу после тяжёлой смены.'}
+          ]
+        },
+        'medical-company': {
+          title: 'У одного из них нет вестей из части',
+          text: 'Раненый тревожится, что потерялся среди других. В общих списках его всё ещё нет.',
+          choices: [
+            {id: 'trace', label: 'Помочь разыскать его запись', work: 2, fatigue: 1, journal: 'Нашёл недостающую запись о раненом.'},
+            {id: 'stay', label: 'Посидеть с ним до смены', trust: 2, work: 1, stress: -1, journal: 'Побыл с раненым, пока тот ждал вестей.'},
+            {id: 'ask', label: 'Попросить сменщика разобраться', fatigue: -1, journal: 'Передал сведения сменщику.'}
+          ]
+        },
+        'medical-end': {
+          title: 'Смена подошла к концу',
+          text: 'У сменщика осталась пачка неполных записей. Ему придётся поднимать их ночью.',
+          choices: [
+            {id: 'finish', label: 'Закончить записи вместе', work: 1, fatigue: 1, trust: 1, journal: 'Закончил записи и передал смену.'},
+            {id: 'leave', label: 'Уйти отдыхать', fatigue: -2, journal: 'Ушёл отдыхать после смены.'}
+          ]
+        },
+        'driver-load': {
+          title: 'Всё не помещается',
+          text: 'Часть ждёт груз. У машины оставили ещё несколько ящиков, а у людей с передовой спросили, хватит ли им мест обратно.',
+          choices: [
+            {id: 'cargo', label: 'Взять весь груз для части', followUp: 'driver-delay', work: 2, fatigue: 1, journal: 'Принял весь выделенный части груз.'},
+            {id: 'seats', label: 'Оставить места для людей', followUp: 'driver-return', work: 1, trust: 2, journal: 'Оставил места для людей на обратный рейс.'}
+          ]
+        },
+        'driver-delay': {
+          title: 'Рейс затянулся',
+          text: 'Получатель сменился. Несколько ящиков уже ждут там, где их никто не может принять.',
+          choices: [
+            {id: 'wait', label: 'Дождаться приёмщика', work: 2, fatigue: 2, journal: 'Довёл рейс до приёмки груза.'},
+            {id: 'hand', label: 'Передать груз с распиской', work: 1, trust: 1, journal: 'Передал груз ответственному под расписку.'},
+            {id: 'return', label: 'Вернуться на базу с остатком груза', endsEpisode: true, fatigue: -1, journal: 'Вернулся на базу с непринятыми ящиками.'}
+          ]
+        },
+        'driver-return': {
+          title: 'Просят место обратно',
+          text: 'У места разгрузки ждут люди из соседнего подразделения. Часть уже ждёт, когда вернётся машина.',
+          choices: [
+            {id: 'take', label: 'Взять ожидающих', trust: 2, work: 1, fatigue: 1, journal: 'Подвёз людей на обратном пути.'},
+            {id: 'return', label: 'Вернуть машину в часть', work: 2, journal: 'Вернул машину к концу назначенного рейса.'}
+          ]
+        },
+        'driver-report': {
+          title: 'Сдают рейс',
+          text: 'Старшему нужно знать, что дошло до получателя. Некоторых подписей в ведомости нет.',
+          choices: [
+            {id: 'confirm', label: 'Сверить, всё ли приняли', work: 1, fatigue: 1, journal: 'Сверил документы на доставленный груз.'},
+            {id: 'stop', label: 'Сдать ключи и отдохнуть', fatigue: -2, journal: 'Сдал машину после рейса.'}
+          ]
+        },
+        'mechanic-list': {
+          title: 'Возвращённое имущество',
+          text: 'У ремонтной группы собрались вещи из разных подразделений. Одни пригодятся уже завтра, другие придётся отложить.',
+          choices: [
+            {id: 'inspect', label: 'Разобрать, что можно вернуть в строй', work: 2, fatigue: 1, journal: 'Разобрал возвращённое имущество по состоянию.'},
+            {id: 'sort', label: 'Собрать записи о неполадках', work: 1, trust: 1, journal: 'Собрал записи о неполадках.'}
+          ]
+        },
+        'mechanic-queue': {
+          title: 'В очередь выстроилась вся часть',
+          text: 'У нескольких подразделений срочные просьбы. Одновременно тебе одному всё не закончить.',
+          choices: [
+            {id: 'finish', label: 'Довести до конца начатое', work: 2, fatigue: 2, journal: 'Закончил работу, которую уже взял.'},
+            {id: 'pair', label: 'Позвать второго мастера', work: 1, trust: 2, journal: 'Разделил задачи с другим мастером.'},
+            {id: 'rest', label: 'Сдать незаконченные заявки сменщику', endsEpisode: true, fatigue: -2, journal: 'Оставил незаконченные заявки следующей смене.'}
+          ]
+        },
+        'mechanic-spares': {
+          title: 'На складе мало запчастей',
+          text: 'На всё, что принесли, деталей не хватит. Есть шанс закончить одну работу сегодня.',
+          choices: [
+            {id: 'use', label: 'Довести одну работу до выдачи', work: 2, fatigue: 1, journal: 'Закончил одну заявку при нехватке деталей.'},
+            {id: 'wait', label: 'Сохранить запас и оформить заявку', work: 1, journal: 'Оформил заявку на недостающие детали.'}
+          ]
+        },
+        'mechanic-handoff': {
+          title: 'Мастерская закрывается',
+          text: 'Люди пришли забрать готовое. Часть записей ещё не сверена.',
+          choices: [
+            {id: 'hand', label: 'Лично передать всё готовое', work: 1, fatigue: 1, trust: 1, journal: 'Передал готовое имущество в подразделения.'},
+            {id: 'stop', label: 'Передать работу сменщику', fatigue: -2, journal: 'Передал мастерскую сменщику.'}
+          ]
+        },
+        'signals-register': {
+          title: 'Стол завален сообщениями',
+          text: 'Записи от разных подразделений смешались. Некоторые сообщения успели переписать дважды.',
+          choices: [
+            {id: 'verify', label: 'Убрать повторы и проверить подписи', work: 2, fatigue: 1, journal: 'Сверил подписи на поступивших донесениях.'},
+            {id: 'sort', label: 'Разобрать поступившее вместе со сменщиком', work: 1, trust: 1, journal: 'Разобрал сообщения вместе со сменщиком.'}
+          ]
+        },
+        'signals-conflict': {
+          title: 'Два донесения противоречат друг другу',
+          text: 'Один человек считает свои сведения точными. У второго в руках записка, но подпись неразборчива.',
+          choices: [
+            {id: 'check', label: 'Запросить подтверждение', work: 2, fatigue: 2, journal: 'Дождался подтверждения спорного донесения.'},
+            {id: 'flag', label: 'Отметить оба сообщения как спорные', work: 1, journal: 'Отметил разночтение в донесениях.'},
+            {id: 'transfer', label: 'Передать спор старшему', stress: -1, journal: 'Передал противоречивые сообщения старшему.'}
+          ]
+        },
+        'signals-silence': {
+          title: 'Ответ задерживается',
+          text: 'Один из ожидаемых докладов так и не поступил. Смена ждёт, что ты внесёшь это в сводку.',
+          choices: [
+            {id: 'trace', label: 'Проверить, где задержался доклад', work: 2, fatigue: 1, journal: 'Разыскал ожидавшийся доклад.'},
+            {id: 'flag', label: 'Отметить, что данных нет', work: 1, journal: 'Отметил отсутствие подтверждённых сведений.'}
+          ]
+        },
+        'signals-summary': {
+          title: 'Сводку пора передавать',
+          text: 'Под конец дежурства предстоит отделить подтверждённые записи от всего, что слышали из вторых рук.',
+          choices: [
+            {id: 'summary', label: 'Подготовить проверенную сводку', work: 1, fatigue: 1, journal: 'Передал сводку из подтверждённых сообщений.'},
+            {id: 'rest', label: 'Передать записи сменщику', fatigue: -2, journal: 'Оставил записи следующей смене.'}
+          ]
+        },
+        'engineer-inspect': {
+          title: 'Из частей поступили заявки',
+          text: 'Кто-то просит восстановить проход для санитаров, кто-то — принять повреждённое имущество.',
+          choices: [
+            {id: 'survey', label: 'Сверить заявки и осмотреть повреждения', work: 2, fatigue: 1, journal: 'Сверил заявки на работы после боя.'},
+            {id: 'assign', label: 'Помочь распределить обязанности', work: 1, trust: 1, journal: 'Помог распределить работы в своей группе.'}
+          ]
+        },
+        'engineer-priority': {
+          title: 'Работы растянулись',
+          text: 'Люди ждали, что всё закончится к вечеру. Выполнена лишь часть поступивших заявок.',
+          choices: [
+            {id: 'complete', label: 'Остаться и закончить работу', work: 2, fatigue: 2, journal: 'Задержался, чтобы закончить инженерную работу.'},
+            {id: 'handoff', label: 'Позвать следующую смену', work: 1, trust: 1, journal: 'Нашёл смену для незаконченной работы.'}
+          ]
+        },
+        'engineer-handoff': {
+          title: 'Принимают сделанное',
+          text: 'Старший просит отметить, чем уже можно пользоваться, а что ещё требует внимания.',
+          choices: [
+            {id: 'record', label: 'Сверить результат с заявками', work: 1, fatigue: 1, journal: 'Сообщил части, какие работы закончены.'},
+            {id: 'rest', label: 'Попросить сменщика принять работу', fatigue: -2, journal: 'Передал результаты инженерной смене.'}
+          ]
+        },
+        'battery-check': {
+          title: 'Смена у артиллерийской группы',
+          text: 'Расчёт уже собрался, но приёмные записи не совпадают с тем, что принесли со склада.',
+          choices: [
+            {id: 'inventory', label: 'Разобраться с расхождением', work: 2, fatigue: 1, journal: 'Сверил записи артиллерийской группы со складом.'},
+            {id: 'share', label: 'Помочь тем, кто только прибыл', work: 1, trust: 1, journal: 'Помог принять имущество прибывшей смене.'}
+          ]
+        },
+        'battery-material': {
+          title: 'Расчёт просит смену',
+          text: 'Несколько человек выбились из сил. Имущество, которое уже сняли с учёта, всё ещё ждут на складе.',
+          choices: [
+            {id: 'return', label: 'Взяться за передачу имущества', work: 2, fatigue: 2, journal: 'Передал на склад имущество после смены.'},
+            {id: 'cover', label: 'Подменить уставшего товарища', work: 1, trust: 2, fatigue: 1, journal: 'Подменил уставшего товарища из расчёта.'}
+          ]
+        },
+        'battery-end': {
+          title: 'Смена сдана',
+          text: 'Дежурный собирается в расположение. Ещё можно уточнить, что группе понадобится завтра.',
+          choices: [
+            {id: 'list', label: 'Передать список недостающего', work: 1, fatigue: 1, journal: 'Составил список недостающего имущества.'},
+            {id: 'rest', label: 'Вернуться с расчётом', fatigue: -2, journal: 'Вернулся в расположение с расчётом.'}
+          ]
+        },
+        'observer-ask': {
+          title: 'Люди рассказывают разное',
+          text: 'Несколько человек видели события на окраине. Каждый уверен, что другие ошибаются.',
+          choices: [
+            {id: 'ask', label: 'Выслушать их по отдельности', work: 2, fatigue: 1, journal: 'Записал разные рассказы о событиях в округе.'},
+            {id: 'note', label: 'Записать то, в чём все согласны', work: 1, journal: 'Записал сведения, которые совпали.'}
+          ]
+        },
+        'observer-doubt': {
+          title: 'Знакомый голос пересказывает слух',
+          text: 'В чужой версии звучит имя человека из твоей части. Никто из присутствующих его не видел.',
+          choices: [
+            {id: 'confirm', label: 'Уточнить, с чего начался слух', work: 2, trust: 1, fatigue: 1, journal: 'Нашёл источник непроверенного рассказа.'},
+            {id: 'omit', label: 'Оставить слух за пределами донесения', work: 1, journal: 'Отделил слух от подтверждённых сведений.'}
+          ]
+        },
+        'observer-report': {
+          title: 'В части ждут запись',
+          text: 'Старший просит кратко объяснить, что происходило возле населённых пунктов.',
+          choices: [
+            {id: 'write', label: 'Передать свои записи', work: 1, fatigue: 1, journal: 'Передал наблюдения о событиях в округе.'},
+            {id: 'summary', label: 'Попросить товарища передать записи', fatigue: -2, journal: 'Попросил сослуживца отнести записи.'}
+          ]
+        }
+      };
+
+      const CIVILIAN_CHAPTER_ENDS = {
+        childhood: STORY_DATES.youth, youth: STORY_DATES.livelihood, livelihood: STORY_DATES.adulthood,
+        adulthood: STORY_DATES.crisis, crisis: STORY_DATES.incident, incident: STORY_DATES.war
+      };
+      const CIVILIAN_MEETINGS = {
+        childhood: {role: 'учился в той же школе', meeting: 'Познакомились в школе.', score: 2},
+        family: {role: 'сосед', meeting: 'Познакомились, когда твои родные попросили помочь по хозяйству.', score: 2},
+        apprentice: {role: 'подмастерье', meeting: 'Познакомились, когда тебя взяли в подмастерья.', score: 2},
+        youth: {role: 'знакомый по работе', meeting: 'Познакомились на сезонных заработках.', score: 1},
+        town: {role: 'житель города', meeting: 'Познакомились после переезда в окружной город.', score: 1},
+        work: {role: 'работник', meeting: 'Познакомились на первой постоянной работе.', score: 2},
+        relief: {role: 'помощник эвакуированных', meeting: 'Познакомились, помогая людям, уехавшим от переправы.', score: 2},
+        neighbor: {role: 'сосед', meeting: 'Познакомились по соседству.', score: 1},
+        market: {role: 'работник рынка', meeting: 'Впервые встретились в очереди на рынке.', score: 0}
+      };
+
+
+      const PAPER_HEADLINES = {
+        crisis: ['Спор за Южную переправу', 'Управление движением через переправу временно изменено. Представители сторон пока не пришли к общему решению.'],
+        incident: ['Мост закрыт', 'После пограничного инцидента грузовые и пассажирские составы через переправу не идут.'],
+        mobilization: ['Объявлена мобилизация', 'Газета публикует распоряжения призывных пунктов. Сведения о первых боях поступают с задержкой.'],
+        lull: ['С фронта сообщают о затишье', 'Крупных боёв в последние сутки не отмечалось. Движение через Южную переправу пока ограничено.'],
+        talks: ['Стороны начали переговоры', 'Делегации обсуждают прекращение огня и порядок пропуска грузов.'],
+        armistice: ['Подписано перемирие', 'Боевые действия прекратились. В ближайшие дни ожидается обмен пленными.']
+      };
+
+      const INJURIES = {
+        forearm: {label: 'Осколочное ранение предплечья', severity: 'Лёгкое', days: [2, 4], health: 5},
+        shoulder: {label: 'Ранение плеча', severity: 'Средней тяжести', days: [4, 6], health: 4},
+        concussion: {label: 'Контузия', severity: 'Средней тяжести', days: [3, 6], health: 4},
+        ribs: {label: 'Перелом рёбер', severity: 'Средней тяжести', days: [5, 7], health: 3},
+        leg: {label: 'Осколочное ранение ноги с повреждением сустава', severity: 'Тяжёлое', days: [7, 10], health: 2, limit: 4},
+        hand: {label: 'Ранение кисти с утратой подвижности', severity: 'Тяжёлое', days: [6, 9], health: 3, limit: 5}
+      };
+      const CONDITION_TEXT = [
+        ['hunger', 'Голод', ['Сыт', 'Проголодался', 'Голоден', 'Изнурён голодом']],
+        ['health', 'Здоровье', ['В порядке', 'Ослаблен', 'Серьёзно ослаблен', 'Тяжёлое состояние']],
+        ['fatigue', 'Усталость', ['Бодр', 'Устал', 'Сильно устал', 'Измотан']],
+        ['stress', 'Стресс', ['Спокоен', 'Напряжён', 'На взводе', 'Потрясён']]
+      ];
+
       const PERSON_OUTCOMES = {
         returned: { title: 'Ты вернулся в часть', text: 'Ты пережил бой и вернулся без ранения.' },
         promoted: { title: 'Ты вернулся с повышением', text: 'После боя командование присвоило тебе новое звание.' },
@@ -560,6 +946,7 @@
       };
       let state = loadState() || createCampaign();
       restorePlayer(state);
+      preparePlayer(state);
       let characterDraft = state.day === 0 && !getPlayer() ? makeCharacterDraft() : null;
       let view = 'player';
       let worldView = 'campaign';
@@ -645,6 +1032,7 @@
 
       function acceptCampaign(campaign) {
         state = campaign;
+        preparePlayer(campaign);
         characterDraft = null;
         selectedDivision = campaign.divisions.find(division => division.id === getPlayer()?.divisionId)?.id || campaign.divisions[0].id;
         selectedPerson = null;
@@ -718,13 +1106,22 @@
         return date ? date.split('-').reverse().join('.') : '';
       }
 
+      function ageAtDate(birthDate, date) {
+        const years = Number(date.slice(0, 4)) - Number(birthDate.slice(0, 4));
+        return Math.max(0, years - Number(date.slice(5) < birthDate.slice(5)));
+      }
+
+      function yearsEarlier(date, years) {
+        const previous = new Date(date + 'T00:00:00Z');
+        previous.setUTCFullYear(previous.getUTCFullYear() - years);
+        return previous.toISOString().slice(0, 10);
+      }
+
       function setCampaignDate(campaign, date) {
         campaign.date = date;
         for (const person of campaign.people) {
           if (!person.birthDate || person.status === 'fallen') continue;
-          let age = Number(date.slice(0, 4)) - Number(person.birthDate.slice(0, 4));
-          if (date.slice(5) < person.birthDate.slice(5)) age--;
-          person.age = Math.max(0, age);
+          person.age = ageAtDate(person.birthDate, date);
         }
       }
 
@@ -746,12 +1143,31 @@
         campaign.phase = 'crisis';
         setCampaignDate(campaign, STORY_DATES.crisis);
         addEvent(campaign, 'Автократия приостановила совместный надзор за Южной переправой. Республика требует восстановить транзит грузов.', 'politics');
+        if (campaign.playerId) publishPaper(campaign, 'crisis');
       }
 
       function reportIncident(campaign) {
         if (campaign.date >= STORY_DATES.incident) return;
         setCampaignDate(campaign, STORY_DATES.incident);
         addEvent(campaign, 'Двое железнодорожников погибли во время пограничного инцидента у переправы. Движение через мост закрыто.', 'politics');
+        if (campaign.playerId) publishPaper(campaign, 'incident');
+      }
+
+      function mobilizeAcquaintance(s) {
+        const player = s.people.find(person => person.id === s.playerId);
+        const candidates = s.people.filter(person => person.status === 'civilian' && person.age >= 18 &&
+          person.age < 42 && person.id !== s.playerId && player?.contacts?.some(contact =>
+            contact.id === person.id && contact.score >= 1));
+        const person = pick(candidates);
+        if (!person) return;
+        const unit = s.divisions.find(division => division.faction === person.faction && division.sector === 'crossing');
+        if (!unit) return;
+        person.status = 'reserve';
+        person.rank = 'рядовой';
+        person.role = 'пехотинец';
+        person.divisionId = unit.id;
+        person.regiment = unit.regiments[0];
+        addEvent(s, `${person.name} получил повестку.`, 'fate', unit.name);
       }
 
       function beginWar(campaign) {
@@ -764,6 +1180,8 @@
         setCampaignDate(campaign, campaignDate(1));
         addEvent(campaign, 'Срок переговоров истёк. Автократия объявила мобилизацию после отказа Республики признать её надзор за переправой.', 'politics');
         addEvent(campaign, 'Республика ответила мобилизацией. Её цель — возобновить транзит на прежних условиях.', 'politics');
+        if (campaign.playerId) publishPaper(campaign, 'mobilization');
+        mobilizeAcquaintance(campaign);
         for (const person of campaign.people) {
           if (person.status !== 'reserve') continue;
           person.status = 'active';
@@ -779,6 +1197,7 @@
         if (!campaign) return;
         beginWar(campaign);
         restorePlayer(campaign);
+        publishPaper(campaign, 'mobilization');
         acceptCampaign(campaign);
       }
 
@@ -937,6 +1356,9 @@
         if (!action) return;
         decisions[stage] = choice;
         changeCivilianResources(person, action);
+        if (stage === 'livelihood') changeCondition(person, {hunger: -1, fatigue: 2});
+        if (stage === 'mobilization') changeCondition(person, {stress: 2});
+        recordLifeContact(person, stage, choice);
 
         if (stage === 'assignment') {
           assignRecruit(person, choice === 'specialist');
@@ -991,9 +1413,240 @@
         person.regiment = division.regiments[specialist && trade?.armyRole ? trade.regiment : 0];
         person.joinedDay = state.day;
         person.status = 'active';
+        linkUnitMates(state, person);
         recordLife(person, 'Назначение', `${division.name}, ${person.regiment}. Должность — ${person.role}.`);
         record(person, state.day, `Зачислен в часть: ${division.name}.`, 'command', person.regiment);
         addEvent(state, `${person.name} прибыл в часть.`, 'command', `${division.name} · ${person.role}`);
+      }
+
+      function linkPerson(s, person, other, meeting, amount = 0, date = s.date) {
+        if (!other || other.id === person.id) return;
+        const existing = person.contacts?.find(item => item.id === other.id) ||
+          other.contacts?.find(item => item.id === person.id);
+        const details = {meeting: existing?.meeting || meeting, date: existing?.date || date,
+          score: clamp((existing?.score || 0) + amount, -6, 6)};
+        for (const [subject, acquaintance] of [[person, other], [other, person]]) {
+          const list = subject.contacts ??= [];
+          const encounter = list.find(item => item.id === acquaintance.id);
+          if (encounter) Object.assign(encounter, details);
+          else list.push({id: acquaintance.id, ...details});
+        }
+      }
+
+      function linkUnitMates(s, person) {
+        if (!person || !person.divisionId || person.unitContacts === person.divisionId) return;
+        const unit = s.divisions.find(item => item.id === person.divisionId);
+        if (!unit) return;
+        const others = s.people.filter(candidate => candidate.id !== person.id && candidate.divisionId === unit.id);
+        const peers = others.filter(candidate => candidate.regiment === person.regiment && candidate.status === 'active');
+        const fallback = others.filter(candidate => candidate.status === 'active' && candidate.regiment !== 'штаб дивизии');
+        const candidates = [...peers, ...fallback.filter(candidate => !peers.includes(candidate))];
+        for (const mate of candidates.slice(0, 2)) {
+          const context = person.joinedDay === s.day ?
+            `Познакомились по прибытии в часть: ${unit.name}.` : `Знакомы по службе в части: ${unit.name}.`;
+          linkPerson(s, person, mate, context, 1);
+        }
+        person.unitContacts = unit.id;
+      }
+
+      function civilianContactId(person, key) {
+        const residence = ['neighbor', 'market'].includes(key) ? person.civilian?.residence : '';
+        return `${person.id}-contact-${key}${residence ? '-' + residence : ''}`;
+      }
+
+      function createCivilianContact(s, person, key, meetingDate = s.date) {
+        const entry = CIVILIAN_MEETINGS[key];
+        const country = person.faction || s.divisions.find(division => division.id === person.divisionId)?.faction;
+        const identity = person.peopleId;
+        const used = new Set(s.people.map(item => normalizedName(item.name)));
+        const names = identity && NAME_POOLS[identity] ?
+          NAME_POOLS[identity].map(([first, last]) => `${first} ${last}`) :
+          identitiesFor(country).map(item => item.name);
+        let name = pick(names.filter(value => !used.has(normalizedName(value))));
+        if (!name && identity && NAME_POOLS[identity]) {
+          const pool = NAME_POOLS[identity];
+          const alternatives = pool.flatMap(([first]) => pool.map(([, last]) => `${first} ${last}`));
+          name = pick(alternatives.filter(value => !used.has(normalizedName(value))));
+        }
+        if (!name) return null;
+        const age = person.birthDate ? ageAtDate(person.birthDate, meetingDate) : person.age;
+        const birthDate = yearsEarlier(meetingDate, Math.max(9, age + between(-2, 5)));
+        const companion = {
+          id: civilianContactId(person, key),
+          name,
+          faction: country,
+          peopleId: identity,
+          origin: person.origin,
+          birthRegion: person.civilian?.residence || person.birthRegion,
+          birthDate,
+          age: ageAtDate(birthDate, s.date),
+          rank: 'гражданский',
+          role: entry.role,
+          status: 'civilian',
+          divisionId: null,
+          regiment: null,
+          battles: 0,
+          history: [{date: meetingDate, text: entry.role.charAt(0).toUpperCase() + entry.role.slice(1), type: 'neutral'}]
+        };
+        s.people.push(companion);
+        return companion;
+      }
+
+      function meetCivilian(s, person, key, change = 0) {
+        const entry = CIVILIAN_MEETINGS[key];
+        const id = civilianContactId(person, key);
+        let other = s.people.find(item => item.id === id);
+        const fresh = !other;
+        other ??= createCivilianContact(s, person, key);
+        if (!other) return null;
+        const here = ['neighbor', 'market'].includes(key) && person.civilian?.residence;
+        const meeting = here ? `${entry.meeting} Место встречи — ${here}.` : entry.meeting;
+        linkPerson(s, person, other, meeting, change + (fresh ? entry.score : 0));
+        if (fresh && person.life && person.status === 'civilian') {
+          recordLife(person, 'Новое знакомство', `${other.name}. ${meeting}`, s.date);
+        }
+        return other;
+      }
+
+      function recordLifeContact(person, stage, choice) {
+        let place;
+        if (stage === 'childhood') place = choice === 'school' ? 'childhood' : choice === 'family' ? 'family' : 'apprentice';
+        if (stage === 'youth' && choice !== 'stay-home') place = choice === 'leave-town' ? 'town' : 'youth';
+        if (stage === 'livelihood') place = choice === 'home' ? 'family' : 'work';
+        if ((stage === 'crisis' && choice === 'aid') || (stage === 'deferred' && choice === 'community')) place = 'relief';
+        if (place) meetCivilian(state, person, place);
+      }
+
+      function preparePlayer(s) {
+        for (const veteran of s.people) {
+          if (veteran.status === 'demobilized') clearAssignment(s, veteran);
+        }
+        const person = s.people.find(item => item.id === s.playerId);
+        if (!person) return;
+        if (['civilian', 'demobilized'].includes(person.status)) person.civilian ??= civilianProfile(person);
+        if (person.status === 'civilian' && person.life?.decisions.childhood && !person.contacts?.length) {
+          const key = person.life.decisions.childhood === 'school' ? 'childhood' :
+            person.life.decisions.childhood === 'family' ? 'family' : 'apprentice';
+          const date = STORY_DATES.childhood;
+          const other = s.people.find(item => item.id === `${person.id}-contact-${key}`) ||
+            createCivilianContact(s, person, key, date);
+          linkPerson(s, person, other, CIVILIAN_MEETINGS[key].meeting, 2, date);
+        }
+        if (['active', 'captured', 'wounded', 'fallen'].includes(person.status)) linkUnitMates(s, person);
+      }
+
+      function updateBattleContact(person, scene, card, action) {
+        if (!scene.comradeId) return;
+        const comrade = state.people.find(candidate => candidate.id === scene.comradeId);
+        if (!comrade) return;
+        const relatedCard = ['straggler', 'stretcher', 'panic', 'grenade', 'fieldCare', 'machine'].some(id => BATTLE_SCENES[id] === card);
+        if (!relatedCard) return;
+        const score = action.aid ? (action.aid >= .32 ? 2 : 1) :
+          (card === BATTLE_SCENES.straggler && action.id === 'leave' ? -2 : 0);
+        linkPerson(state, person, comrade, `Познакомились во время боя: ${sectorName(state, state.activeBattle.sectorId)}.`, score);
+        if (action.aid || score < 0) {
+          record(comrade, state.day, action.aid ? `Во время боя получил помощь от бойца ${person.name}.` :
+            `Отстал от части. ${person.name} ушёл вместе с остальными.`, 'decision', card.title);
+        }
+      }
+
+      function findKnown(person, predicate) {
+        for (const contact of person.contacts || []) {
+          const other = state.people.find(candidate => candidate.id === contact.id);
+          if (other && predicate(other, contact)) return other;
+        }
+        return null;
+      }
+
+      function civilianActivities(person) {
+        if (!person.civilian) return [];
+        const discharged = person.status === 'demobilized';
+        const stage = person.life?.stage;
+        const limit = CIVILIAN_CHAPTER_ENDS[stage];
+        if (!discharged && (person.status !== 'civilian' || !limit ||
+            (person.activityDays?.[stage] || 0) >= 3 || addCalendarDays(state.date, 1) >= limit)) return [];
+
+        const {savings, ties, residence} = person.civilian;
+        const {fatigue, hunger, stress, health} = conditionOf(person);
+        const activities = [];
+        if (ties >= 2 && residence !== 'Окружной город' && hunger > 0) activities.push({
+          id: 'meal-home', label: 'Поесть у родных', hunger: -4, stress: -1, journal: 'Поел вместе с родными.'
+        });
+        if (savings > 0 && hunger > 0) activities.push({
+          id: 'meal', label: 'Купить еды', hunger: -5, savings: -1, journal: 'Купил и съел горячую еду.'
+        });
+        if (fatigue > 0 || stress > 0 || health < healthLimit(person)) activities.push({
+          id: 'sleep', label: 'Выспаться и отлежаться', fatigue: -4, stress: -2, health: 1,
+          journal: 'Дал себе время отдохнуть и восстановиться.'
+        });
+        if (person.age >= 14 && fatigue < 7 && health >= 3) {
+          const recovery = healthLimit(person) < 8;
+          activities.push({
+            id: 'odd-job', label: recovery ? 'Взять лёгкую подработку' : 'Взять подработку',
+            hint: 'Пополнит накопления. Понадобятся силы.', savings: 1, fatigue: recovery ? 1 : 2,
+            hunger: 1, journal: 'Заработал немного денег за день.'
+          });
+        }
+        activities.push({
+          id: 'visit-neighbor', label: 'Зайти к соседу', acquaintance: 'neighbor', affinity: 2, stress: -1,
+          journal: 'Провёл время с соседом.'
+        });
+        if (person.age >= 14) activities.push(
+          {id: 'market', label: 'Заглянуть на рынок', acquaintance: 'market', affinity: 1,
+            journal: 'Разговорился с торговцем на рынке.'},
+          {id: 'quarrel', label: 'Поспорить с торговцем из-за цены', acquaintance: 'market', affinity: -2,
+            stress: 1, journal: 'Поссорился с торговцем из-за цены.'}
+        );
+        const friend = findKnown(person, (other, contact) =>
+          contact.score >= 4 && ['civilian', 'demobilized'].includes(currentStatus(other)));
+        if (friend) activities.push({
+          id: 'see-friend', label: `Навестить друга: ${friend.name}`, contactId: friend.id, affinity: 1,
+          fatigue: -1, hunger: -2, stress: -2, journal: `Провёл время с другом. ${friend.name} предложил разделить обед.`
+        });
+        if (discharged && state.phase === 'war') {
+          const soldier = findKnown(person, (other, contact) => contact.score > 0 && other.status === 'active');
+          if (soldier) activities.push({
+            id: 'write-unit', label: `Написать в часть: ${soldier.name}`, contactId: soldier.id, affinity: 1, stress: -1,
+            journal: `Отправил письмо в бывшую часть. Адресат — ${soldier.name}.`
+          });
+          activities.push({
+            id: 'civil-days', label: 'Заняться домашними делами на несколько дней', days: 3,
+            fatigue: -2, stress: -1, journal: 'Провёл несколько дней за домашними делами.'
+          });
+        }
+        return activities;
+      }
+
+      function takeCivilianActivity(id) {
+        const person = getPlayer();
+        if (!person) return;
+        const action = civilianActivities(person).find(item => item.id === id);
+        if (!action) return;
+
+        const time = action.days || 1;
+        if (state.day) {
+          for (let day = 0; day < time; day++) advanceOneDay(state);
+        } else {
+          setCampaignDate(state, addCalendarDays(state.date, time));
+          changeCondition(person, {hunger: 1});
+        }
+        const health = Math.min(action.health || 0, Math.max(0, healthLimit(person) - conditionOf(person).health));
+        changeCondition(person, {...action, health});
+        changeCivilianResources(person, action);
+
+        if (action.acquaintance) meetCivilian(state, person, action.acquaintance, action.affinity);
+        if (action.contactId) {
+          const other = state.people.find(item => item.id === action.contactId);
+          linkPerson(state, person, other, '', action.affinity);
+        }
+        if (person.status === 'civilian') {
+          person.activityDays ??= {};
+          person.activityDays[person.life.stage] = (person.activityDays[person.life.stage] || 0) + 1;
+          recordLife(person, 'День на гражданке', action.journal);
+        } else {
+          record(person, state.day, action.journal, 'decision', 'Гражданская жизнь');
+        }
+        refreshPlayer();
       }
 
       function createCampaign(reservedName = '') {
@@ -1003,6 +1656,7 @@
           date: birthForCampaign(),
           war: null,
           armistice: null,
+          papers: [],
           id: 'OP-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
           day: 0,
           activeBattle: null,
@@ -1127,6 +1781,65 @@
         }
       }
 
+      function paperEdition(s) {
+        const person = s.people.find(item => item.id === s.playerId);
+        const faction = person?.faction || s.divisions.find(item => item.id === person?.divisionId)?.faction;
+        return faction === 'steppe' ? 'Пореченский вестник' : 'Северная газета';
+      }
+
+      function publishPaper(s, id, edition) {
+        s.papers ??= [];
+        if (s.papers.some(issue => issue.id === id)) return;
+        const [headline, body] = edition || PAPER_HEADLINES[id];
+        s.papers.unshift({id, date: s.date, paper: paperEdition(s), headline, body});
+      }
+
+      function followCivilianNews(s, person) {
+        const last = s.activeBattle;
+        if (!last?.resolved || !person.formerDivisionId ||
+            ![last.attackerDivision, last.defenderDivision].includes(person.formerDivisionId)) return;
+        const lastIssue = s.papers?.find(issue => issue.id.startsWith('former-unit-'));
+        if (lastIssue && addCalendarDays(lastIssue.date, 4) > s.date) return;
+        const unit = divisionName(s, person.formerDivisionId);
+        const location = sectorName(s, last.sectorId);
+        const detail = last.winner ? `По сводке, перевес у стороны «${factionName(last.winner)}».` : 'О переменах на участке пока сведений нет.';
+        publishPaper(s, `former-unit-${last.day}`, ['Вести из округа', `${unit} участвовала в бою у участка «${location}». ${detail}`]);
+      }
+
+      function briefFromFront(s, battle, sector) {
+        const lastDate = s.papers?.[0]?.date;
+        if (s.battles % 4 || (lastDate && addCalendarDays(lastDate, 3) > s.date)) return;
+        const body = battle.winner ?
+          `Из округа сообщают о бое на участке «${sector.name}». По последней сводке, перевес у стороны «${factionName(battle.winner)}».` :
+          `Поступили сведения о бое на участке «${sector.name}». По последним сообщениям, линия фронта почти не изменилась.`;
+        publishPaper(s, `front-${s.day}`, ['Вести с фронта', body]);
+      }
+
+      function nextUnreadPaper() {
+        const latest = state.papers?.[0];
+        return latest && !latest.read ? latest : null;
+      }
+
+      function openPaper(id) {
+        const issue = state.papers?.find(item => item.id === id);
+        const dialog = document.getElementById('paper-dialog');
+        if (!issue || !dialog || dialog.open || typeof dialog.showModal !== 'function') return;
+        document.getElementById('paper-name').textContent = issue.paper;
+        document.getElementById('paper-date').textContent = displayDate(issue.date);
+        document.getElementById('paper-date').dateTime = issue.date;
+        document.getElementById('paper-headline').textContent = issue.headline;
+        document.getElementById('paper-body').textContent = issue.body;
+        dialog.showModal();
+        issue.read = true;
+        save();
+      }
+
+      function offerUnreadPaper() {
+        if (view !== 'player' || characterDraft) return;
+        const issue = nextUnreadPaper();
+        if (issue) openPaper(issue.id);
+      }
+
       function addEvent(s, text, type = 'neutral', sub = '') {
         s.events.unshift({day: s.day, date: s.date, text, sub, type});
         if (s.events.length > 700) s.events.length = 700;
@@ -1203,14 +1916,19 @@
           war.talks = terms;
           war.changeDay = s.day + between(2, 4);
           addEvent(s, 'Обе стороны приостановили бои и начали переговоры.', 'politics', terms.reason);
+          publishPaper(s, 'talks');
           return;
         }
         if (s.day >= war.changeDay) {
           war.period = war.period === 'fighting' ? 'lull' : 'fighting';
           const lull = war.period === 'lull';
           war.changeDay = s.day + (lull ? between(2, 4) : between(4, 6));
-          if (lull) addEvent(s, 'На фронте затишье. Части пополняют запасы и приводят состав в порядок.', 'command');
-          else addEvent(s, 'Затишье закончилось. Штабы возобновили операции.', 'command');
+          if (lull) {
+            addEvent(s, 'На фронте затишье. Части пополняют запасы и приводят состав в порядок.', 'command');
+            publishPaper(s, 'lull');
+          } else {
+            addEvent(s, 'Затишье закончилось. Штабы возобновили операции.', 'command');
+          }
         }
         if (war.period === 'fighting' && s.day >= war.nextFight) scheduleBattle(s);
       }
@@ -1223,11 +1941,12 @@
         s.phase = 'armistice';
         s.armistice = {day: s.day, date: s.date, winner, reason, terms, exchangeDay: s.day + 2, demobilizationDay: s.day + 4};
         addEvent(s, 'Подписано перемирие. Боевые действия прекратились.', 'politics', terms);
+        publishPaper(s, 'armistice', [PAPER_HEADLINES.armistice[0], `${PAPER_HEADLINES.armistice[1]} ${terms}`]);
       }
 
       function baseScore(division) {
         return division.strength * .42 + division.supply * .20 +
-          division.morale * .22 + division.experience * .16;
+          division.morale * .22 + division.experience * .16 + (division.nextReport || 0);
       }
 
       function advanceRank(person) {
@@ -1237,32 +1956,124 @@
         return true;
       }
 
-      function applyPersonOutcome(s, person, division, won, chance, merit = 0) {
+      function conditionOf(person) {
+        return person.condition || {
+          health: person.status === 'wounded' ? 4 : 8,
+          hunger: person.status === 'captured' ? 3 : 0,
+          fatigue: person.service?.fatigue || 0,
+          stress: ['captured', 'wounded'].includes(person.status) ? 4 : 0
+        };
+      }
+
+      function changeCondition(person, changes) {
+        const current = conditionOf(person);
+        for (const [key] of CONDITION_TEXT) {
+          current[key] = clamp(current[key] + (changes[key] || 0), 0, 8);
+        }
+        person.condition = current;
+      }
+
+      function healthLimit(person) {
+        const injury = INJURIES[person.wound?.kind];
+        if (person.status === 'wounded') return injury?.limit || 5;
+        return injury?.limit || 8;
+      }
+
+      function introduceCaptive(s, person, capturingDivision) {
+        const guards = s.people.filter(item => item.divisionId === capturingDivision &&
+          item.status === 'active' && item.regiment !== 'штаб дивизии');
+        const other = pick(guards);
+        if (!other) return;
+        linkPerson(s, person, other, 'Встретились в день пленения. Он забрал личные письма при оформлении.', -4);
+      }
+
+      function followCondition(s) {
+        const player = s.people.find(person => person.id === s.playerId);
+        if (!player || player.status === 'fallen') return;
+        const division = s.divisions.find(item => item.id === player.divisionId);
+        const current = conditionOf(player);
+        const settled = player.status === 'demobilized' || player.status === 'civilian';
+        const hospital = player.status === 'wounded';
+        const prisoner = player.status === 'captured';
+        const lull = s.phase === 'armistice' || s.war?.period !== 'fighting';
+        let hunger = 0;
+        if (prisoner) hunger = s.day % 2 ? 1 : 0;
+        else if (settled) hunger = s.day % (s.phase === 'war' ? 3 : 5) === 0 ? 1 : 0;
+        else hunger = hospital || (division?.supply || 0) >= 55 ? -1 : 1;
+        const health = current.health < healthLimit(player) && (!prisoner && (hospital || settled || lull) && s.day % 2 === 0) ? 1 : 0;
+        const rested = hospital || s.phase === 'armistice';
+        changeCondition(player, {
+          health,
+          hunger,
+          fatigue: rested ? -1 : 0,
+          stress: lull && !prisoner ? -1 : 0
+        });
+      }
+
+      function applyWound(s, person, division) {
+        const serious = Math.random() < .23;
+        const kind = pick(serious ? ['leg', 'hand'] : ['forearm', 'shoulder', 'concussion', 'ribs']);
+        const injury = INJURIES[kind];
+        person.condition = conditionOf(person);
+        person.wound = {kind, date: s.date, outcome: 'hospital'};
+        person.status = 'wounded';
+        person.recoverDay = s.day + between(...injury.days);
+        changeCondition(person, {
+          health: Math.min(conditionOf(person).health, injury.health) - conditionOf(person).health,
+          fatigue: 2,
+          stress: 2
+        });
+        record(person, s.day, `Ранение: ${injury.label.toLocaleLowerCase('ru')}. Эвакуирован в госпиталь.`, 'wounded',
+          `${injury.severity}. Осмотр при выписке — ${displayDate(campaignDate(person.recoverDay))}.`);
+        addEvent(s, `${person.name} выбыл после ранения.`, 'fate', `${division.name} · ${injury.label}`);
+        return 'wounded';
+      }
+
+      function completeTreatment(s, person) {
+        const injury = INJURIES[person.wound?.kind];
+        delete person.recoverDay;
+        if (injury?.limit) {
+          person.wound.outcome = 'discharged';
+          changeCondition(person, {health: Math.min(conditionOf(person).health, injury.limit) - conditionOf(person).health});
+          releaseFromService(s, person, 'Выписан из госпиталя. Уволен со службы по здоровью.', 'medical');
+          return;
+        }
+        if (person.wound) person.wound.outcome = 'treated';
+        person.status = 'active';
+        if (conditionOf(person).health < 6) changeCondition(person, {health: 6 - conditionOf(person).health});
+        const text = s.phase === 'armistice' ? 'Выписан из госпиталя.' : 'Выписан из госпиталя и вернулся в строй.';
+        record(person, s.day, text, 'recovery', injury?.label || '');
+        addEvent(s, `${person.name}: ${text.toLocaleLowerCase('ru')}`, 'fate', divisionName(s, person.divisionId));
+      }
+
+      function applyPersonOutcome(s, person, division, won, chance, merit = 0, onDuty = false) {
         const location = `участок «${sectorName(s, s.activeBattle.sectorId)}»`;
-        person.battles++;
+        const context = onDuty ? 'при выполнении задания' : 'в бою';
+        if (onDuty) person.assignments = (person.assignments || 0) + 1;
+        else person.battles++;
         if (chance < (won ? .025 : .055)) {
           person.status = 'fallen';
           person.deathDate = s.date;
-          record(person, s.day, `Погиб в бою (${location}).`, 'fallen');
-          addEvent(s, `${person.name} погиб в бою.`, 'fate', division.name);
+          record(person, s.day, `Погиб ${context} (${location}).`, 'fallen');
+          addEvent(s, `${person.name} погиб ${context}.`, 'fate', division.name);
           return 'fallen';
         }
         if (chance < (won ? .085 : .17)) {
           person.status = 'captured';
           person.capturedDay = s.day;
+          changeCondition(person, {stress: 2, hunger: 1});
+          if (person.id === s.playerId) {
+            const battle = s.activeBattle;
+            const captor = division.id === battle.attackerDivision ? battle.defenderDivision : battle.attackerDivision;
+            introduceCaptive(s, person, captor);
+          }
           record(person, s.day, `Попал в плен после боя (${location}).`, 'captured');
           addEvent(s, `${person.name} попал в плен.`, 'fate', division.name);
           return 'captured';
         }
-        if (chance < (won ? .33 : .48)) {
-          person.status = 'wounded';
-          person.recoverDay = s.day + between(2, 5);
-          record(person, s.day, `Ранен в бою (${location}). Эвакуирован в госпиталь.`, 'wounded');
-          addEvent(s, `${person.name} ранен и эвакуирован.`, 'fate', division.name);
-          return 'wounded';
-        }
+        if (chance < (won ? .33 : .48)) return applyWound(s, person, division);
         const promoted = won && Math.random() < (.08 + merit) && advanceRank(person);
-        record(person, s.day, `Вернулся после боя без ранения (${location}).`, 'battle');
+        if (!onDuty) record(person, s.day, `Вернулся после боя без ранения (${location}).`, 'battle');
         if (promoted) {
           record(person, s.day, `После боя получил новое звание: ${person.rank}.`, 'promotion');
           addEvent(s, `${person.name} получил повышение.`, 'fate', division.name);
@@ -1288,19 +2099,21 @@
         for (const [i, person] of group.entries()) {
           let chance = i < exposed || Math.random() <= .65 ? Math.random() : 1;
           if (person === hero) {
-            const {fatigue, trust} = serviceProfile(person);
-            chance = clamp(chance + Math.min(.09, person.battles * .015) + trust * .012 -
-              fatigue * .018 - effects.risk, 0, 1);
+            const {fatigue, hunger, health, stress} = conditionOf(person);
+            const {trust} = serviceProfile(person);
+            const strain = fatigue * .014 + hunger * .008 + (8 - health) * .006 + stress * .006;
+            const duty = SPECIALTY_ORDERS[scene?.specialty];
+            const distance = !duty ? 0 : duty.field ? .06 : .19;
+            chance = clamp(chance + Math.min(.09, (person.battles + (person.assignments || 0)) * .015) + trust * .012 +
+              distance - strain - effects.risk, 0, 1);
           }
           if (person === comrade && effects.aid) {
             chance = clamp(chance + effects.aid * .5, 0, 1);
           }
           const merit = person === hero ? effects.merit + serviceProfile(person).trust * .014 : 0;
-          const outcome = applyPersonOutcome(s, person, division, won, chance, merit);
+          const onDuty = person === hero && Boolean(scene?.specialty && scene.specialty !== 'gunner');
+          const outcome = applyPersonOutcome(s, person, division, won, chance, merit, onDuty);
           if (person === hero) heroOutcome = outcome;
-        }
-        if (comrade && effects.aid) {
-          record(comrade, s.day, `Во время боя получил помощь от бойца ${hero.name}.`, 'battle');
         }
         s.war.exhaustion[division.faction] = Math.min(100, s.war.exhaustion[division.faction] +
           1 + loss * .65 + (division.supply < 44 ? 1.1 : 0));
@@ -1317,6 +2130,8 @@
         const attack = baseScore(attacker) + Math.random() * 12 - 6;
         const defense = baseScore(defender) + Math.random() * 12 - 6;
         const margin = attack - defense;
+        delete attacker.nextReport;
+        delete defender.nextReport;
         let winner = null;
         if (margin > 5) winner = battle.attacker;
         if (margin < -5) winner = battle.defender;
@@ -1344,18 +2159,40 @@
         if (participant && personal.heroOutcome) {
           const note = personal.aided ?
             `В донесении о товарище указано: ${personal.comrade.name} · ${statusLabel(personal.comrade.status).toLowerCase()}.` : '';
-          battle.playerResult = {personId: participant.id, outcome: personal.heroOutcome, note};
+          const order = SPECIALTY_ORDERS[scene?.specialty];
+          let task = '';
+          if (order && !['fallen', 'captured'].includes(personal.heroOutcome)) {
+            const division = participant.divisionId === attacker.id ? attacker : defender;
+            task = specialtyReport(s, participant, division, scene.specialty, battleSummary(scene).work);
+            record(participant, s.day, task, 'duty', order.title);
+          }
+          battle.playerResult = {personId: participant.id, outcome: personal.heroOutcome, note, task};
         }
 
         addEvent(s, `Бой за «${sector.name}». ${battle.result}`, 'battle',
           `${attacker.name} −${attackResult.loss.toFixed(1)} п. п. · ${defender.name} −${defenseResult.loss.toFixed(1)} п. п. боеспособности`);
+        const observer = s.people.find(item => item.id === s.playerId && item.discharge?.kind === 'medical');
+        if (observer) followCivilianNews(s, observer);
+        briefFromFront(s, battle, sector);
       }
 
-      function releaseFromService(s, person, reason) {
+      function clearAssignment(s, person) {
+        if (!person.divisionId) return;
+        const division = s.divisions.find(item => item.id === person.divisionId);
+        person.faction ??= division?.faction;
+        person.formerDivisionId = person.divisionId;
+        person.formerRegiment = person.regiment;
+        person.divisionId = null;
+        person.regiment = null;
+      }
+
+      function releaseFromService(s, person, reason, kind = 'armistice') {
         person.status = 'demobilized';
+        person.discharge = {kind, date: s.date};
         if (!person.civilian) person.civilian = civilianProfile(person);
         changeCivilianResources(person, {savings: person.divisionId ? 1 : 0});
         if (!person.postwar) person.postwar = {stage: 'return'};
+        clearAssignment(s, person);
         record(person, s.day, reason, 'recovery');
         addEvent(s, `${person.name} выбыл из действующей армии.`, 'fate', reason);
       }
@@ -1364,11 +2201,7 @@
         const atPeace = s.phase === 'armistice';
         for (const person of s.people) {
           if (person.status === 'wounded' && person.recoverDay <= s.day) {
-            person.status = 'active';
-            delete person.recoverDay;
-            const text = atPeace ? 'Выписан из госпиталя.' : 'Выписан из госпиталя и вернулся в строй.';
-            record(person, s.day, text, 'recovery');
-            addEvent(s, `${person.name}: ${text.toLocaleLowerCase('ru')}`, 'fate', divisionName(s, person.divisionId));
+            completeTreatment(s, person);
           } else if (person.status === 'captured') {
             const exchanged = atPeace ? s.day >= s.armistice.exchangeDay :
               s.day - person.capturedDay >= 4 && Math.random() < .12;
@@ -1402,78 +2235,86 @@
           scheduleWarDay(s);
         }
         recoverPeople(s);
+        followCondition(s);
       }
 
       function postwarMoment(person) {
         const {savings, ties, residence} = person.civilian;
+        const wartime = state.phase === 'war';
         const origin = person.birthRegion || 'родные места';
         const trade = CIVILIAN_TRADES[person.life?.decisions.livelihood];
         switch (person.postwar.stage) {
           case 'return': {
             const actions = [
-              {id: 'go-home', label: 'Вернуться в родные места', hint: 'Дорога и первые дни дома займут неделю.',
-                days: 7, residence: origin, ties: 2, comfort: 'home', journal: 'Вернулся в родные места.'},
-              {id: 'find-work', label: 'Поехать в окружной город', hint: 'Дорога и поиск первого заработка займут две недели.',
-                days: 14, residence: 'Окружной город', savings: 1, comfort: 'town', journal: 'Поехал в окружной город искать заработок.'}
+              {id: 'go-home', label: 'Вернуться в родные места', hint: wartime ? 'Дорога займёт несколько дней.' : 'Дорога и первые дни дома займут неделю.',
+                days: wartime ? 3 : 7, residence: origin, ties: 2, comfort: 'home', journal: 'Вернулся в родные места.'},
+              {id: 'find-work', label: 'Поехать в окружной город', hint: wartime ? 'Дорога займёт несколько дней.' : 'Дорога и поиск первого заработка займут две недели.',
+                days: wartime ? 4 : 14, residence: 'Окружной город', savings: 1, comfort: 'town', journal: 'Поехал в окружной город искать заработок.'}
             ];
-            if ((person.service?.trust || 0) >= 3) actions.push({
+            if (!wartime && (person.service?.trust || 0) >= 3) actions.push({
               id: 'visit-comrades', label: 'Уехать с сослуживцами', hint: 'Они предложили вместе снять жильё и искать работу.',
               days: 10, residence: 'Окружной город', savings: 1, ties: 1, comfort: 'comrades', journal: 'Устроился в городе вместе с сослуживцами.'
             });
             return {
               title: 'Получены документы',
-              text: 'Война закончилась. Тебе выдали документы и расчёт. Теперь ты сам решаешь, куда ехать.',
+              text: person.discharge?.kind === 'medical' ?
+            'Врачи освободили тебя от дальнейшей службы. После госпиталя можно поехать домой или устроиться в городе.' :
+                'Война закончилась. Тебе выдали документы и расчёт. Теперь ты сам решаешь, куда ехать.',
               actions
             };
           }
           case 'livelihood': {
             const actions = [
               {id: 'wages', label: trade ? 'Найти работу по довоенной профессии' : 'Устроиться на работу',
-                days: 30, savings: trade ? 2 : 1, journal: trade ? 'Вернулся к довоенной профессии.' : 'Нашёл постоянную работу.'},
+                days: wartime ? 3 : 30, savings: trade ? 2 : 1, journal: trade ? 'Вернулся к довоенной профессии.' : 'Нашёл постоянную работу.'},
               {id: 'home-work', label: 'Взяться за работу вместе с близкими',
-                days: 30, ties: 2, journal: 'Стал работать вместе с близкими.'}
+                days: wartime ? 3 : 30, ties: 2, journal: 'Стал работать вместе с близкими.'}
             ];
             if (savings >= 3) actions.push({
-              id: 'open-shop', label: 'Вложить накопления в своё дело', days: 30, savings: -3,
+              id: 'open-shop', label: 'Вложить накопления в своё дело', days: wartime ? 5 : 30, savings: -3,
               journal: 'Вложил накопления в своё дело.'
             });
             if (residence !== origin && ties >= 4) actions.push({
               id: 'join-home', label: 'Воссоединиться с семьёй',
-              days: 14, ties: 1, residence: origin, journal: 'Вернулся к семье после поисков работы.'
+              days: wartime ? 3 : 14, ties: 1, residence: origin, journal: 'Вернулся к семье после поисков работы.'
             });
             const text = person.postwar.arrival === 'comrades' ?
               'Сослуживцы помогли с жильём. Теперь надо решить, чем зарабатывать.' :
               ties >= 4 ? 'Близкие готовы помочь тебе устроиться. Разузнай, какие возможности тебе подходят.' :
                 'За время твоего отсутствия всё изменилось. Предстоит найти работу и решить, на кого можно опереться.';
-            return {title: 'Первый мирный заработок', text, actions};
+            return {title: 'Первый заработок дома', text, actions};
           }
           case 'settle': {
             const actions = [
-              {id: 'put-down-roots', label: 'Остаться и обустроить дом', days: 60, ties: 1, journal: 'Обустроил дом и остался жить на новом месте.'},
-              {id: 'letter-friends', label: 'Разыскать сослуживцев', days: 30, ties: 1, journal: 'Связался с сослуживцами и узнал, как они устроились.'}
+              {id: 'put-down-roots', label: 'Остаться и обустроить дом', days: wartime ? 5 : 60, ties: 1, journal: 'Обустроил дом и остался жить на новом месте.'},
+              {id: 'letter-friends', label: 'Разыскать сослуживцев', days: wartime ? 3 : 30, ties: 1, journal: 'Связался с сослуживцами и узнал, как они устроились.'}
             ];
-            if (savings >= 2) actions.push({
+            if (!wartime && savings >= 2) actions.push({
               id: 'study-again', label: 'Потратить накопления на обучение', days: 90, savings: -2, journal: 'Начал учиться новой профессии.'
             });
             const text = person.postwar.job === 'open-shop' ?
               'В своём деле появились первые клиенты. Теперь можно подумать, как устроить остальную жизнь.' :
-              'Первый месяц после возвращения позади. Ты снова можешь строить планы на будущее.';
+              wartime ? 'Первые дела после возвращения улажены. Из района приходят газеты и письма с фронта.' :
+                'Ты снова можешь строить планы на будущее.';
             return {title: 'Что оставить в мирной жизни', text, actions};
           }
           default:
-            return {title: 'Жизнь после войны', text: person.postwar.ending, actions: []};
+            return {title: wartime ? 'Жизнь вдали от фронта' : 'Жизнь после войны', text: person.postwar.ending, actions: []};
         }
       }
 
       function takePostwarDecision(choice) {
         const person = getPlayer();
-        if (state.phase !== 'armistice' || person?.status !== 'demobilized' || !person.postwar) return;
+        if (!['war', 'armistice'].includes(state.phase) || person?.status !== 'demobilized' || !person.postwar) return;
         const {stage} = person.postwar;
         const moment = postwarMoment(person);
         const action = moment.actions.find(item => item.id === choice);
         if (!action) return;
         changeCivilianResources(person, action);
         for (let i = 0; i < action.days; i++) advanceOneDay(state);
+        if (action.days >= 7 && conditionOf(person).hunger > 1) {
+          changeCondition(person, {hunger: 1 - conditionOf(person).hunger});
+        }
         record(person, state.day, action.journal, 'decision', moment.title);
         if (stage === 'return') person.postwar.arrival = action.comfort;
         if (stage === 'livelihood') person.postwar.job = action.id;
@@ -1483,13 +2324,13 @@
       }
 
       function serviceProfile(person) {
-        if (!person.service) person.service = {fatigue: 0, trust: 0};
+        if (!person.service) person.service = {trust: 0};
         return person.service;
       }
 
       function choiceEffects(person, choice) {
         const service = serviceProfile(person);
-        service.fatigue = clamp(service.fatigue + (choice.fatigue || 0), 0, 8);
+        changeCondition(person, choice);
         service.trust = clamp(service.trust + (choice.trust || 0), 0, 8);
         if (choice.ties) {
           if (!person.civilian) person.civilian = civilianProfile(person);
@@ -1503,7 +2344,59 @@
           candidate.regiment !== 'штаб дивизии');
       }
 
+      function specialtyId(person) {
+        return Object.keys(SPECIALTY_ORDERS).find(id => SPECIALTY_ORDERS[id].roles.includes(person.role));
+      }
+
+      function specialtyReport(s, person, division, id, work) {
+        const order = SPECIALTY_ORDERS[id];
+        if (work < 2) return 'Смена закончилась. Остальные задачи приняли сослуживцы.';
+        switch (order.result) {
+          case 'care': {
+            const patients = s.people.filter(item => item.id !== person.id && item.divisionId === division.id &&
+              item.status === 'wounded' && item.recoverDay > s.day + 1).slice(0, work >= 4 ? 2 : 1);
+            for (const patient of patients) {
+              patient.recoverDay--;
+              record(patient, s.day, 'Передан госпитальной смене раньше намеченного срока.', 'duty');
+              linkPerson(s, person, patient, 'Встретились при передаче раненых.', 2);
+            }
+            if (!patients.length) return 'Списки госпиталя готовы. Сменщик получил записи о поступивших.';
+            return 'Раненых передали раньше. В списке: ' + patients.map(patient => patient.name).join(', ') + '.';
+          }
+          case 'supplies':
+            division.supply = clamp(division.supply + Math.min(work, 4), 0, 100);
+            return 'Часть приняла груз и пополнила запасы.';
+          case 'readiness':
+            division.strength = clamp(division.strength + Math.min(work * .6, 3), 0, 100);
+            return 'Часть получила обратно часть исправного имущества.';
+          case 'coordination':
+            division.nextReport = Math.min(work, 4);
+            return 'Штаб получил сверенную сводку. Её учтут, когда часть получит следующее задание.';
+          case 'crew':
+            division.morale = clamp(division.morale + Math.min(work, 3), 0, 100);
+            return 'Твоя группа держалась вместе. Сослуживцы отметили это при разборе.';
+        }
+      }
+
+      function sceneCard(id) {
+        return SPECIALTY_SCENES[id] || BATTLE_SCENES[id];
+      }
+
+      function specialtyScene(person, id) {
+        const order = SPECIALTY_ORDERS[id];
+        const comrades = availableComrades(state, person);
+        const comrade = pick(comrades);
+        const cards = order.stages.map((options, index) => {
+          if (!comrade) options = options.filter(option => option !== 'straggler');
+          const available = index === 1 && options.length > 1 ? options.filter(option => option !== person.lastBattleMiddle) : options;
+          return pick(available);
+        });
+        return {personId: person.id, comradeId: comrade?.id, specialty: id, cards, answers: []};
+      }
+
       function battleScenes(person, battle) {
+        const specialty = specialtyId(person);
+        if (specialty) return specialtyScene(person, specialty);
         const comrades = availableComrades(state, person);
         const unitMates = comrades.filter(candidate => candidate.regiment === person.regiment);
         const comrade = pick(unitMates.length ? unitMates : comrades);
@@ -1512,10 +2405,7 @@
         const possible = ['shelter', 'noise', 'halt', 'brokenLine', 'lostKit', 'doubt'];
         if (battle.sectorId === 'crossing') opening.push('crossing');
         if (comrade) possible.push('grenade', 'straggler', 'stretcher', 'panic');
-        if (person.role === 'санитар') possible.push('fieldCare', 'fieldCare');
-        if (['механик', 'водитель'].includes(person.role)) possible.push('machine', 'machine');
-        if (['связист', 'радист'].includes(person.role)) possible.push('dispatch', 'dispatch');
-        if ((person.service?.fatigue || 0) >= 5) possible.push('exhausted', 'exhausted');
+        if (conditionOf(person).fatigue >= 5) possible.push('exhausted', 'exhausted');
         const start = pick(opening.filter(id => id !== person.lastBattleOpening));
         const middle = pick(possible.filter(id => id !== start && id !== person.lastBattleMiddle));
         const end = pick(closing.filter(id => id !== person.lastBattleClosing));
@@ -1528,6 +2418,8 @@
         if (choice.aid) details.push('Можешь помочь товарищу');
         if (choice.fatigue < 0) details.push('Станешь меньше уставать');
         if (choice.fatigue > 0) details.push('Потребует сил');
+        if (choice.hunger < 0) details.push('Утолишь голод');
+        if (choice.stress < 0) details.push('Снимет напряжение');
         if (choice.trust) details.push('Товарищи это запомнят');
         if (choice.ties) details.push('Поддержишь связь с домом');
         return details.join(' · ');
@@ -1541,18 +2433,19 @@
 
       function currentScene(battle) {
         const scene = battle?.playerScene;
-        return scene ? BATTLE_SCENES[scene.cards[scene.answers.length]] : null;
+        return scene ? sceneCard(scene.cards[scene.answers.length]) : null;
       }
 
       function battleSummary(scene) {
-        const effects = {risk: 0, aid: 0, merit: 0};
+        const effects = {risk: 0, aid: 0, merit: 0, work: 0};
         if (!scene) return effects;
         scene.answers.forEach((answer, index) => {
-          const choice = BATTLE_SCENES[scene.cards[index]].choices.find(candidate => candidate.id === answer);
+          const choice = sceneCard(scene.cards[index]).choices.find(candidate => candidate.id === answer);
           if (!choice) return;
           effects.risk += choice.risk || 0;
           effects.aid += choice.aid || 0;
           effects.merit += choice.merit || 0;
+          effects.work += choice.work || 0;
         });
         return effects;
       }
@@ -1568,7 +2461,9 @@
         const person = currentPlayerOrder();
         if (!person || state.activeBattle.playerScene) return;
         state.activeBattle.playerScene = battleScenes(person, state.activeBattle);
-        choiceEffects(person, {fatigue: 2});
+        const order = SPECIALTY_ORDERS[state.activeBattle.playerScene.specialty];
+        const nearFront = !order || order.field;
+        choiceEffects(person, nearFront ? {fatigue: 2, hunger: 2, stress: 2} : {fatigue: 1, hunger: 1, stress: 1});
         refreshPlayer();
       }
 
@@ -1587,6 +2482,7 @@
         if (action.endsEpisode) scene.cards.length = scene.answers.length;
         choiceEffects(person, action);
         record(person, state.day, action.journal, 'decision', card.title);
+        updateBattleContact(person, scene, card, action);
         if (scene.answers.length === scene.cards.length) {
           [person.lastBattleOpening, person.lastBattleMiddle, person.lastBattleClosing] = scene.cards;
           resolveBattle(state, {participant: person});
@@ -1604,16 +2500,36 @@
         return options[(key >>> 0) % options.length];
       }
 
+      function shareDuty(person) {
+        const mates = availableComrades(state, person);
+        if (!mates.length) return;
+        const familiar = mates.filter(mate => person.contacts?.some(contact => contact.id === mate.id));
+        const mate = pick(familiar.length ? familiar : mates);
+        linkPerson(state, person, mate, 'Познакомились на дежурстве в части.', 1);
+      }
+
+      function dutyActions(person, scene) {
+        const {hunger} = conditionOf(person);
+        const unit = state.divisions.find(division => division.id === person.divisionId);
+        if (hunger < 2 || !unit || unit.supply < 35) return scene.choices;
+
+        return [...scene.choices, {
+          id: 'take-meal', label: 'Поесть и передохнуть после наряда',
+          hunger: -3, fatigue: -1, stress: -1, journal: 'Поел вместе с дежурной сменой и немного отдохнул.'
+        }];
+      }
+
       function takeDutyDecision(choice) {
         const person = getPlayer();
         if (state.phase !== 'war' || person?.status !== 'active' || currentPlayerOrder() ||
             state.activeBattle?.playerResult?.personId === person.id) return;
         const scene = dutyScene(person);
-        const action = scene.choices.find(item => item.id === choice);
+        const action = dutyActions(person, scene).find(item => item.id === choice);
         if (!action) return;
         choiceEffects(person, action);
         record(person, state.day, action.journal, 'decision', scene.title);
         person.lastDuty = scene.title;
+        if (action.trust) shareDuty(person);
         advanceOneDay(state);
         refreshPlayer();
       }
@@ -1625,7 +2541,7 @@
         const choiceSet = recoveryMoment(person);
         const action = choiceSet.actions.find(item => item.choice === choice);
         if (!action) return;
-        choiceEffects(person, action);
+        choiceEffects(person, {...action, stress: action.choice === 'rest' ? -2 : -1});
         const previousStatus = person.status;
         record(person, state.day, action.journal, 'decision', choiceSet.title);
         for (let day = 0; day < (action.days || 1) && person.status === previousStatus; day++) {
@@ -1650,7 +2566,10 @@
           {id: 'recovery-choice', choice: 'rest', label: 'Отдохнуть', fatigue: -2, days: 5, journal: 'Отдыхал в госпитале.'},
           {id: 'recovery-choice', choice: 'write', label: 'Отправить письмо домой', ties: 1, journal: 'Отправил домой известие о ранении.'}
         ];
-        return {title: 'Ты в госпитале', text: `Выписку ожидают ${displayDate(campaignDate(person.recoverDay))}.`, actions};
+        const injury = INJURIES[person.wound?.kind];
+        const detail = injury ? `${injury.label}. Осмотр при выписке` : 'После ранения назначен повторный осмотр';
+        const date = Number.isFinite(person.recoverDay) ? ` — ${displayDate(campaignDate(person.recoverDay))}` : '';
+        return {title: 'Ты в госпитале', text: detail + date + '.', actions};
       }
 
       function nextPlayerDay() {
@@ -1662,7 +2581,10 @@
           choiceEffects(person, {fatigue: -1});
         }
         advanceOneDay(state);
-        if (!getPlayer() && state.phase === 'war') restorePlayer(state);
+        if (!getPlayer() && state.phase === 'war') {
+          restorePlayer(state);
+          preparePlayer(state);
+        }
         refreshPlayer();
       }
 
@@ -1672,6 +2594,7 @@
         const next = chooseRandomSoldier(state);
         if (!next) return;
         state.playerId = next.id;
+        preparePlayer(state);
         refreshPlayer();
       }
 
@@ -1688,7 +2611,7 @@
         const character = playing ? getPlayer() : null;
         let page = VIEWS[view];
         if (playing && characterDraft) page = {title: 'Новый персонаж', kicker: 'Игрок'};
-        else if (character?.status === 'demobilized') page = {title: 'После войны', kicker: 'Игрок'};
+        else if (character?.status === 'demobilized') page = {title: state.phase === 'war' ? 'На гражданке' : 'После войны', kicker: 'Игрок'};
         else if (character?.life && character.status === 'civilian') page = {title: 'До службы', kicker: 'Игрок'};
         const subtitle = document.getElementById('view-subtitle');
         document.getElementById('view-title').textContent = page.title;
@@ -1701,7 +2624,9 @@
         subtitle.textContent = page.sub || '';
         subtitle.hidden = !page.sub;
         document.getElementById('world-nav').hidden = playing;
-        document.getElementById('player-actions').hidden = !playing || Boolean(characterDraft);
+        const playerActions = document.getElementById('player-actions');
+        playerActions.hidden = !playing || Boolean(characterDraft);
+        document.getElementById('contacts-shortcut').hidden = !character;
         document.getElementById('world-actions').hidden = playing;
         document.querySelectorAll('.mode-tab').forEach(button => {
           const active = button.dataset.mode === (playing ? 'player' : 'world');
@@ -1829,6 +2754,11 @@
         return state.people.filter(person => !person.birthDate || person.birthDate <= state.date);
       }
 
+      function personStatusLabel(person) {
+        if (person.status === 'demobilized' && person.discharge?.kind === 'medical') return 'Уволен по здоровью';
+        return statusLabel(currentStatus(person));
+      }
+
       function currentStatus(person) {
         return person.status === 'reserve' && person.age < 18 ? 'civilian' : person.status;
       }
@@ -1914,7 +2844,7 @@
             ${list.length ? list.map(item => `<button type="button" class="person-row ${item.id === person.id ? 'selected' : ''}" data-action="select-person" data-id="${safe(item.id)}">
               <span class="avatar">${safe(initials(item.name))}</span>
               <span><span class="person-name">${safe(item.name)}${item.id === state.playerId ? ' · игрок' : ''}</span><span class="person-meta">${safe(item.rank)} · ${safe(item.role)} · ${safe(factionName(personFaction(item)))}</span></span>
-              <span class="person-status"><span class="status-dot ${safe(statusClass(currentStatus(item)))}"></span>${safe(statusLabel(currentStatus(item)))}</span>
+              <span class="person-status"><span class="status-dot ${safe(statusClass(currentStatus(item)))}"></span>${safe(personStatusLabel(item))}</span>
             </button>`).join('') : '<div class="empty">По этому фильтру никого нет.</div>'}
           </div>
           ${person ? renderPersonDetail(person) : ''}
@@ -1924,10 +2854,13 @@
       function renderPersonDetail(person) {
         const division = state.divisions.find(item => item.id === person.divisionId);
         const biography = person.life?.events || (state.playerJourney?.personId === person.id ? state.playerJourney.events : null);
+        const acquaintance = getPlayer()?.contacts?.find(item => item.id === person.id);
+        const wound = woundText(person);
+        const formerDivision = person.formerDivisionId ? divisionName(state, person.formerDivisionId) : '';
         return `<aside class="panel person-detail">
           <div class="eyebrow">Личное дело${person.id === state.playerId ? ' · персонаж игрока' : ''}</div>
           <div class="person-identity"><div class="portrait">${safe(initials(person.name))}</div>
-            <div><h3>${safe(person.name)}</h3><p>${safe(person.rank)} · ${safe(person.role)}</p></div>
+            <div><h3 id="person-detail-title" tabindex="-1">${safe(person.name)}</h3><p>${safe(person.rank)} · ${safe(person.role)}</p></div>
           </div>
           <div class="fact-grid">
             <div class="fact"><small>Страна</small><span>${safe(factionName(personFaction(person)))}</span></div>
@@ -1941,7 +2874,14 @@
             ${person.trait ? `<div class="fact"><small>Черта</small><span>${safe(person.trait)}</span></div>` : ''}
             ${person.background ? `<div class="fact"><small>До службы</small><span>${safe(person.background)}</span></div>` : ''}
             <div class="fact"><small>Боёв</small><span>${person.battles}</span></div>
-            <div class="fact"><small>Статус</small><span class="status-pill ${safe(statusClass(currentStatus(person)))}">${safe(statusLabel(currentStatus(person)))}</span></div>
+            ${person.assignments ? `<div class="fact"><small>Задания по специальности</small><span>${person.assignments}</span></div>` : ''}
+            <div class="fact"><small>Статус</small><span class="status-pill ${safe(statusClass(currentStatus(person)))}">${safe(personStatusLabel(person))}</span></div>
+            ${wound ? `<div class="fact"><small>Последнее ранение</small><span>${safe(wound)}</span></div>` : ''}
+            ${formerDivision ? `<div class="fact"><small>Бывшая часть</small><span>${safe(formerDivision)}${person.formerRegiment ? ` · ${safe(person.formerRegiment)}` : ''}</span></div>` : ''}
+            ${acquaintance ? `<div class="fact"><small>${safe(relationshipLabel(acquaintance.score))}</small>
+              <span>${safe(acquaintance.meeting)} ${safe(displayDate(acquaintance.date))}</span>
+              <button type="button" class="inline-link person-link-back" data-action="return-player">К игроку</button>
+            </div>` : ''}
           </div>
           ${biography?.length ? `<div class="timeline"><h4>Биография от рождения</h4>${renderLifeJournal(biography)}</div>` : ''}
           <div class="timeline"><h4>Личный журнал</h4>
@@ -1959,18 +2899,38 @@
 
       function battleSceneMoment(battle, division) {
         const card = currentScene(battle);
-        if (!card) return {
-          title: 'Боевой приказ',
-          text: `Твоя часть ${battle.attackerDivision === division.id ? 'готовится к наступлению' : 'готовится к обороне'} у участка «${sectorName(state, battle.sectorId)}». Ты идёшь вместе с ней.`,
-          actions: [{id: 'enter-battle', label: 'Выступить с частью'}]
-        };
+        if (!card) {
+          const order = SPECIALTY_ORDERS[specialtyId(getPlayer())];
+          if (order) return {
+            title: order.title,
+            text: `${order.task} Участок части — ${sectorName(state, battle.sectorId)}.`,
+            actions: [{id: 'enter-battle', label: 'Приступить к заданию'}]
+          };
+          return {
+            title: 'Боевой приказ',
+            text: `Твоя часть ${battle.attackerDivision === division.id ? 'готовится к наступлению' : 'готовится к обороне'} у участка «${sectorName(state, battle.sectorId)}». Ты идёшь вместе с ней.`,
+            actions: [{id: 'enter-battle', label: 'Выступить с частью'}]
+          };
+        }
         const scene = battle.playerScene;
         const comrade = state.people.find(person => person.id === scene.comradeId);
         return {
           title: card.title,
           text: card.text.replace('{comrade}', comrade?.name || 'Один из товарищей'),
-          context: `Бой · эпизод ${scene.answers.length + 1} из ${scene.cards.length}`,
+          context: scene.specialty ? SPECIALTY_ORDERS[scene.specialty].title : 'Боевой выход',
           actions: battleSceneActions(card)
+        };
+      }
+
+      function specialtyOutcome(battle, outcome) {
+        const order = SPECIALTY_ORDERS[battle.playerScene?.specialty];
+        if (!order || order.result === 'crew' || !['returned', 'promoted'].includes(outcome)) return PERSON_OUTCOMES[outcome];
+        return outcome === 'promoted' ? {
+          title: 'Повышение после задания',
+          text: 'За работу во время боя командование присвоило тебе новое звание.'
+        } : {
+          title: 'Задание закончено',
+          text: 'Ты вернулся без ранения.'
         };
       }
 
@@ -1980,9 +2940,10 @@
         const canContinue = state.phase === 'war' && person.status === 'fallen' && availableSoldiers(state).length;
         const previous = battle?.playerResult?.personId === person.id ? battle.playerResult : null;
         if (previous && PERSON_OUTCOMES[previous.outcome]) {
-          const result = PERSON_OUTCOMES[previous.outcome];
+          const result = specialtyOutcome(battle, previous.outcome);
+          const injury = previous.outcome === 'wounded' && INJURIES[person.wound?.kind];
           const actions = canContinue ? [{id: 'another-soldier', label: 'Продолжить другим бойцом'}, advance] : [advance];
-          return {...result, text: [result.text, previous.note].filter(Boolean).join(' '), report: localBattleReport(battle, division), actions};
+          return {...result, text: [injury ? `${injury.label}. Тебя доставили в госпиталь.` : result.text, previous.note].filter(Boolean).join(' '), task: previous.task, report: localBattleReport(battle, division), actions};
         }
         if (person.status === 'fallen') {
           const actions = [];
@@ -2015,7 +2976,7 @@
           text: recovery?.type === 'recovery' && recovery.day === state.day ? `${recovery.text} ${scene.text}` : scene.text,
           context: state.war.period === 'talks' ? 'На фронте начались переговоры' :
             state.war.period === 'lull' ? 'Затишье на фронте' : 'День при части',
-          actions: scene.choices.map(choice => ({id: 'duty-choice', choice: choice.id, label: choice.label, hint: choiceHint(choice)}))
+          actions: dutyActions(person, scene).map(choice => ({id: 'duty-choice', choice: choice.id, label: choice.label, hint: choiceHint(choice)}))
         };
       }
 
@@ -2085,25 +3046,123 @@
         return personal + biography;
       }
 
-      function renderPlayerIdentity(person, division = null) {
+      function conditionGrade(value) {
+        if (value >= 7) return 3;
+        if (value >= 4) return 2;
+        if (value >= 2) return 1;
+        return 0;
+      }
+
+      function relationshipLabel(score) {
+        if (score >= 4) return 'Друг';
+        if (score >= 2) return 'Приятель';
+        if (score <= -4) return 'Враг';
+        if (score < 0) return 'В ссоре';
+        return 'Знакомый';
+      }
+
+      function connectionRows(entries) {
+        return `<ul class="connection-list">${entries.map(({person, contact}) => {
+          const relation = relationshipLabel(contact.score);
+          const status = currentStatus(person);
+          const tone = contact.score < 0 ? 'strained' : contact.score >= 4 ? 'friendly' : '';
+          return `<li class="connection-row">
+            <div class="connection-heading">
+              <button type="button" class="connection-link" data-action="open-person" data-id="${safe(person.id)}"
+                aria-label="Открыть досье: ${safe(person.name)}">${safe(person.name)}</button>
+              <span class="status-pill ${safe(statusClass(status))}">${safe(personStatusLabel(person))}</span>
+            </div>
+            <p class="connection-type ${tone}">${safe(relation)}</p>
+            <p class="connection-story">${safe(contact.meeting)}</p>
+          </li>`;
+        }).join('')}</ul>`;
+      }
+
+      function renderConnections(player) {
+        const entries = (player.contacts || []).map(contact => ({
+          contact, person: state.people.find(candidate => candidate.id === contact.id)
+        })).filter(entry => entry.person).reverse();
+        const recent = entries.slice(0, 3);
+        return `<section class="panel connection-panel" id="player-contacts" aria-labelledby="connections-heading">
+          <h3 id="connections-heading" tabindex="-1">Знакомые</h3>
+          ${recent.length ? connectionRows(recent) : '<p class="connection-story">Пока здесь никого нет.</p>'}
+          ${entries.length > recent.length ? `<details class="connection-more"><summary>Остальные знакомые</summary>
+            ${connectionRows(entries.slice(recent.length))}
+          </details>` : ''}
+        </section>`;
+      }
+
+      function renderCondition(person) {
+        if (person.status === 'fallen') return '';
+        const condition = conditionOf(person);
+        return `<dl class="condition-grid">${CONDITION_TEXT.map(([key, label, words]) => {
+          const severity = conditionGrade(key === 'health' ? 8 - condition[key] : condition[key]);
+          return `<div><dt>${label}</dt><dd class="condition-level-${severity}">${words[severity]}</dd></div>`;
+        }).join('')}</dl>`;
+      }
+
+      function woundText(person) {
+        const wound = person.wound;
+        const injury = INJURIES[wound?.kind];
+        if (!injury) return '';
+        const stage = {hospital: 'на лечении', treated: 'лечение завершено', discharged: 'уволен по здоровью'}[wound.outcome];
+        return [injury.label, stage].filter(Boolean).join(' · ');
+      }
+
+      function renderPlayerSidebar(person, division = null) {
+        return `<div class="player-sidebar">
+          ${renderPlayerIdentity(person, division)}
+          ${renderConnections(person)}
+        </div>`;
+      }
+
+      function renderPlayerIdentity(person, division) {
         const {birthRegion, civilian, service} = person;
-        return `<aside class="panel service-person">
+        const wound = woundText(person);
+        const relations = service?.trust >= 5 ? 'Товарищи на тебя рассчитывают' : service?.trust >= 2 ? 'Товарищи тебе доверяют' : '';
+        const savings = !civilian?.savings ? 'Накоплений нет' : civilian.savings < 3 ? 'Небольшие накопления' : 'Есть запас денег';
+        const home = civilian?.ties >= 4 ? 'Близкие готовы помочь' : 'Связь с домом слабая';
+        return `<section class="panel service-person" aria-label="Состояние и личное дело">
           <div class="service-identity">
             <div class="portrait" aria-hidden="true">${safe(initials(person.name))}</div>
             <div><h3>${safe(person.name)}</h3><p>${safe(factionName(personFaction(person)))}${person.origin ? ` · ${safe(person.origin)}` : ''}</p></div>
           </div>
+          ${renderCondition(person)}
           <dl class="service-facts">
             ${person.birthDate ? `<div><dt>Родился</dt><dd>${safe(displayDate(person.birthDate))}${birthRegion ? ` · ${safe(birthRegion)}` : ''}</dd></div>` : ''}
             <div><dt>Возраст</dt><dd>${person.age}</dd></div>
-            ${person.status === 'civilian' ? '' : `<div><dt>${person.status === 'demobilized' ? 'Последняя служба' : 'Должность'}</dt><dd>${safe(person.rank)} · ${safe(person.role)}</dd></div>`}
-            ${division ? `<div><dt>Часть</dt><dd>${safe(division.name)}<br>${safe(person.regiment)}</dd></div>` : ''}
-            ${division || person.battles ? `<div><dt>Участие в боях</dt><dd>${person.battles}</dd></div>` : ''}
-            ${service && division ? `<div><dt>Состояние</dt><dd>Усталость ${service.fatigue} / 8 · доверие ${service.trust} / 8</dd></div>` : ''}
-            ${civilian && !division ? `<div><dt>Место жительства</dt><dd>${safe(civilian.residence)}</dd></div>
-              <div><dt>Дела дома</dt><dd>Накопления ${civilian.savings} · связи ${civilian.ties} / 8</dd></div>` : ''}
+            ${division ? `<div><dt>На службе</dt><dd>${safe(person.rank)} · ${safe(person.role)}<br>${safe(division.name)}<br>${safe(person.regiment)}</dd></div>` : ''}
+            ${person.formerDivisionId ? `<div><dt>Бывшая часть</dt><dd>${safe(divisionName(state, person.formerDivisionId))}</dd></div>` : ''}
+            ${wound ? `<div><dt>Последнее ранение</dt><dd>${safe(wound)}</dd></div>` : ''}
+            ${division && relations ? `<div><dt>Отношения в части</dt><dd>${relations}</dd></div>` : ''}
+            ${civilian && !division ? `<div><dt>Дела дома</dt><dd>${savings}. ${home}.</dd></div>` : ''}
           </dl>
-          <span class="status-pill ${safe(statusClass(person.status))}">${safe(statusLabel(person.status))}</span>
-        </aside>`;
+          <span class="status-pill ${safe(statusClass(person.status))}">${safe(personStatusLabel(person))}</span>
+        </section>`;
+      }
+
+      function renderCivilianActivities(person) {
+        const list = civilianActivities(person);
+        if (!list.length) return '';
+        return `<section class="panel activity-panel">
+          <h3>Чем заняться</h3>
+          ${actionButtons(list.map(item => ({id: 'civilian-activity', choice: item.id, label: item.label,
+            hint: item.hint || (item.days ? 'Займёт несколько дней' : '')})))}
+        </section>`;
+      }
+
+      function renderNewspapers() {
+        const issues = state.papers || [];
+        if (!issues.length) return '';
+        const article = issue => `<button type="button" class="press-link" data-action="read-paper" data-id="${safe(issue.id)}">
+          <span class="press-date">${safe(displayDate(issue.date))}</span>
+          <span>${safe(issue.headline)}</span>
+        </button>`;
+        return `<section class="panel press-panel" aria-labelledby="press-heading">
+          <h3 id="press-heading">Газетные вырезки</h3>
+          ${article(issues[0])}
+          ${issues.length > 1 ? `<details><summary>Предыдущие выпуски</summary>${issues.slice(1).map(article).join('')}</details>` : ''}
+        </section>`;
       }
 
       function renderCivilian(person) {
@@ -2116,8 +3175,10 @@
               ${moment.text ? `<p class="service-story">${safe(moment.text)}</p>` : ''}
               ${actionButtons(moment.actions.map(action => ({id: 'life-choice', choice: action.id, label: action.label, hint: action.hint})))}
             </section>
-            ${renderPlayerIdentity(person)}
+            ${renderPlayerSidebar(person)}
           </div>
+          ${renderCivilianActivities(person)}
+          ${renderNewspapers()}
           <section class="panel service-log">
             <div class="panel-title"><h3>Биография</h3></div>
             ${renderLifeJournal(person.life.events)}
@@ -2127,16 +3188,19 @@
 
       function renderPostwar(person) {
         const moment = postwarMoment(person);
+        const warContinues = state.phase === 'war';
         return `<div class="service-page ${safe(person.faction)}">
           <div class="service-layout">
             <section class="service-moment">
-              <div class="service-place">Мирная жизнь · ${safe(person.civilian.residence)}</div>
+              <div class="service-place">${warContinues ? 'На гражданке' : 'После перемирия'} · ${safe(person.civilian.residence)}</div>
               <h2 id="service-heading" tabindex="-1">${safe(moment.title)}</h2>
               <p class="service-story">${safe(moment.text)}</p>
               ${actionButtons(moment.actions.map(action => ({id: 'postwar-choice', choice: action.id, label: action.label, hint: action.hint})))}
             </section>
-            ${renderPlayerIdentity(person)}
+            ${renderPlayerSidebar(person)}
           </div>
+          ${renderCivilianActivities(person)}
+          ${renderNewspapers()}
           ${journalMarkup(person)}
         </div>`;
       }
@@ -2167,10 +3231,12 @@
               <h2 id="service-heading" tabindex="-1">${safe(moment.title)}</h2>
               <p class="service-story">${safe(moment.text)}</p>
               ${moment.report ? `<dl class="service-result"><dt>Донесение о бое</dt><dd>${safe(moment.report)}</dd></dl>` : ''}
+              ${moment.task ? `<dl class="service-result"><dt>Твоё задание</dt><dd>${safe(moment.task)}</dd></dl>` : ''}
               ${actionButtons(moment.actions)}
             </section>
-            ${renderPlayerIdentity(person, division)}
+            ${renderPlayerSidebar(person, division)}
           </div>
+          ${renderNewspapers()}
           ${journalMarkup(person)}
         </div>`;
       }
@@ -2232,6 +3298,21 @@
       function refreshPlayer() {
         save();
         render({focus: true});
+        offerUnreadPaper();
+      }
+
+      function returnToPlayer() {
+        view = 'player';
+        render({focus: true});
+        offerUnreadPaper();
+      }
+
+      function showPerson(id) {
+        if (!currentResidents().some(person => person.id === id)) return;
+        clearPeopleFilters();
+        selectedPerson = id;
+        showWorld('people');
+        document.getElementById('person-detail-title')?.focus();
       }
 
       function showWorld(target) {
@@ -2256,8 +3337,7 @@
       document.querySelector('.sidebar').addEventListener('click', event => {
         const modeButton = event.target.closest('[data-mode]');
         if (modeButton?.dataset.mode === 'player') {
-          view = 'player';
-          render({focus: true});
+          returnToPlayer();
         } else if (modeButton?.dataset.mode === 'world') {
           showWorld(worldView);
         } else {
@@ -2292,6 +3372,9 @@
               render({focus: true});
               break;
             case 'life-choice': takeCivilianDecision(choice); break;
+            case 'civilian-activity': takeCivilianActivity(choice); break;
+            case 'read-paper': openPaper(id); break;
+            case 'open-person': showPerson(id); break;
             case 'enter-battle': enterBattle(); break;
             case 'battle-choice': finishBattle(choice); break;
             case 'duty-choice': takeDutyDecision(choice); break;
@@ -2314,11 +3397,8 @@
             selectedPerson = null;
             showWorld('people');
             break;
-          case 'open-person':
-            clearPeopleFilters();
-            selectedPerson = id;
-            showWorld('people');
-            break;
+          case 'open-person': showPerson(id); break;
+          case 'return-player': returnToPlayer(); break;
           case 'select-person':
             selectedPerson = id;
             render();
@@ -2328,7 +3408,13 @@
       });
 
       document.getElementById('player-actions').addEventListener('click', event => {
-        if (view === 'player' && event.target.closest('[data-action="new-campaign"]')) startNew();
+        if (view !== 'player') return;
+        const action = event.target.closest('[data-action]')?.dataset.action;
+        if (action === 'new-campaign') startNew();
+        if (action === 'jump-contacts') {
+          document.getElementById('player-contacts')?.scrollIntoView({block: 'start'});
+          document.getElementById('connections-heading')?.focus({preventScroll: true});
+        }
       });
       document.getElementById('world-actions').addEventListener('click', event => {
         if (view !== 'player' && event.target.closest('[data-action="export"]')) exportCampaign();
@@ -2373,6 +3459,7 @@
 
       save();
       render();
+      offerUnreadPaper();
     })();
   </script>
 </body>
